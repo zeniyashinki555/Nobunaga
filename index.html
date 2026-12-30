@@ -70,7 +70,7 @@ details{border:1px solid var(--line);border-radius:4px;padding:8px 10px}summary{
 <div class="teams"><div class="panel" id="p0" style="--c:var(--a)"></div><div class="panel" id="p1" style="--c:var(--b)"></div></div>
 <details class="set"><summary>詳細設定（兵種レベル・COST上限・天守レベル）</summary>
 <div class="row"><label>COST上限<input id="cfgcap" type="number" value="20" min="6" max="30"></label><label>基礎の兵種レベル<input id="cfglvb" type="number" value="5" min="0" max="10"></label></div>
-<div class="row"><label>兵種LV1あたりの属性補正（％）<input id="cfglve" type="number" value="0" step="0.1"></label><label>天守レベル（築城名手）<input id="cfgtenshu" type="number" value="10" min="0" step="1"></label></div>
+<div class="row"><label>兵種LV1あたりの属性補正（％）<input id="cfglve" type="number" value="2" step="0.1"></label><label>天守レベル（築城名手）<input id="cfgtenshu" type="number" value="10" min="0" step="1"></label></div>
 <div class="legend" style="margin-top:6px">兵種レベル＝基礎レベル＋部隊の武将の特性（槍術・弓術・馬術・砲術など）の合計（上限10、兵種大将1名ごとに＋1）。ランク（凸）が上がるごとに特性が解放され、属性ポイント10が増えます。兵種レベル自体の効果量は確認できていないため、初期値は0％です（実戦2戦では、特性の効果を入れるとレベルの効果なしで結果が合いました）。数値は編集できます。</div></details>
 <div class="bar">
 <label>試行回数<input id="n" type="number" value="200" min="10" max="2000" step="10"></label>
@@ -89,7 +89,7 @@ const DATA={"roster":[{"n":"織田信長","f":"織田","y":"槍","c":7,"l":231,"
 const R=DATA.roster,TC=DATA.tactics;R.forEach(g=>{g.tr=(g.tr||[]).map(x=>String(x).trim())});
 const T0=10000,K=600,HK=520,MAXT=8,CAL=.75;
 const DRG={s:.7,r:.4};let RXS=.9;
-const CFG={cap:20,lvb:5,lve:0,tenshuLv:10};
+const CFG={cap:20,lvb:5,lve:2,tenshuLv:10};
 const STARTER_STATE={enabled:false,lv:3,snapshot:null};
 function setStarterMode(enabled,lv=STARTER_STATE.lv){STARTER_STATE.lv=lv;
  if(enabled&&!STARTER_STATE.snapshot){STARTER_STATE.snapshot={cfgLvb:CFG.lvb,tenshuLv:CFG.tenshuLv!=null?CFG.tenshuLv:10,
