@@ -80,6 +80,7 @@ details{border:1px solid var(--line);border-radius:4px;padding:8px 10px}summary{
 <label style="flex:0 0 120px">想定編成のランク<select id="tprk"><option value="-1">自軍と同じ</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
 <button class="go2" id="meta">想定編成と一括対戦（全19編成）</button>
 <button class="go2" id="metaS6">S6想定編成と一括対戦</button>
+<button class="go2" id="rensen">連戦シミュレーション</button>
 </div>
 <div class="bar" id="starter-mode-bar"></div>
 <div id="out"></div>
@@ -580,6 +581,7 @@ function build(team,side){const tl=teamLvInfo(team);
  us.forEach(u=>{if(u.tacs.some(t=>t.name==='御旗楯無'))u.mihata=true;if(u.tacs.some(t=>t.name==='槍の又左'))u.yari=true});
  const ow=us.find(u=>u.tacs.some(t=>t.name==='竜騎兵'));if(ow)us.forEach(u=>{u.drag=true;u.dragD=ow.n==='伊達政宗';u.bul=1});
  applyStarterBuildAdjustments(us,team,side);
+ if(team.troopsList)us.forEach((u,i)=>{const v=team.troopsList[i];if(v!=null){u.tr=Math.max(0,Math.min(u.mx,v));u.wd=u.mx-u.tr}});
  return us}
 function battle(ta,tb,log){turn=1;LOG=log?[]:null;S=[build(ta,0),build(tb,1)];const all=S[0].concat(S[1]);
  for(const u of all)for(const t of u.tacs){if(!'cpuf'.includes(t.k))continue;const p=(t.tp==null?t.rate:t.tp)/100;CUR=t.name;CURK=t.k;if(LOG)lg(`${nm(u)}「${t.name}」（${KL[t.k]}）の効果を展開`,0);
@@ -742,7 +744,7 @@ function evaluate(r,ta,tb){const o=[],n=r.n,me=[0,1,2].map(i=>r.ag[i]),en=[3,4,5
  const hl=me.reduce((a,x)=>a+x.heal,0)/n,tk=me.reduce((a,x)=>a+x.taken,0)/n;
  if(tk>20000&&hl<tk*.15)o.push({c:'warn',t:`被ダメージ約${fm(tk)}に対して回復は約${fm(hl)}（${pct(hl,tk)}％）と少なく、長引くと不利です。回復・休養系の戦法の追加を検討できます。`});
  return o}
-const cloneT=t=>{const c=t.map(s=>({...s,ex:s.ex.slice(),hs:s.hs.slice()}));c.ty=t.ty;c.lvb=t.lvb;c.troopsEach=t.troopsEach;c.noKamon=t.noKamon;return c};
+const cloneT=t=>{const c=t.map(s=>({...s,ex:s.ex.slice(),hs:s.hs.slice()}));c.ty=t.ty;c.lvb=t.lvb;c.troopsEach=t.troopsEach;c.noKamon=t.noKamon;if(t.troopsList)c.troopsList=t.troopsList.slice();return c};
 let SUG=[],SGRUN=0,POOL=null,SGWARN='';
 const parseExcl=s=>String(s||'').split(/[、,，・\/／;；\s]+/).filter(Boolean);
 const SGC={tgt:'both',scope:'meta',depth:'1',ord:true,tac:true,gen:true,hs:true,ty:false,rk:false,excl:''};
@@ -872,6 +874,41 @@ function runMeta(kind){const starterRun=kind==='starter'&&!STARTER_STATE.enabled
 renderStarterUI();
 document.getElementById('meta').onclick=()=>runMeta('tpl');
 document.getElementById('metaS6').onclick=()=>runMeta('s6');
+function rensenTrial(ta0,pool,rk,maxB){const ta=cloneT(ta0);delete ta.troopsList;
+ let order=[],wins=0,battles=0,lastTr=null;const rem=[],hist=[];
+ while(battles<maxB){if(!order.length){order=pool.map((_,i)=>i);
+   for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
+  const pi=order.pop(),f=pool[pi];
+  const r=battle(ta,tplTeam(f,rk));battles++;
+  const mine=r.units.slice(0,3);lastTr=mine.map(u=>u.tr);
+  const remRate=mine.reduce((a,u)=>a+u.tr,0)/mine.reduce((a,u)=>a+u.mx,0);rem.push(remRate);
+  if(r.res>0)wins++;
+  hist.push({label:(pi<TPL.length?'想定編成'+(pi+1):'S6編成'+(pi-TPL.length+1))+'（'+f.ty+'・'+f.m.map(x=>x.n).join('＋')+'）',
+   res:r.res,turns:r.turns,rem:remRate,per:mine.map(u=>Math.round(u.tr/u.mx*100)),dead:mine[0].tr<=0});
+  if(mine[0].tr<=0||mine.every(u=>u.tr<=0))break;
+  ta.troopsList=mine.map(u=>u.tr)}
+ return{wins,battles,rem,hist,leaderDead:!!lastTr&&lastTr[0]<=0,full:battles>=maxB&&!!lastTr&&lastTr[0]>0}}
+function runRensen(){const pool=TPL.concat(S6TPL),rk=tprk(),ta0=cloneT(teams[0]);
+ const trials=Math.max(10,Math.min(500,+document.getElementById('n').value||200)),maxB=20;
+ out.innerHTML='<div class="res" id="rprog">連戦計算中… 0/'+trials+'</div>';
+ const R=[];let k=0;
+ const step=()=>{try{const end=Math.min(trials,k+20);for(;k<end;k++)R.push(rensenTrial(ta0,pool,rk,maxB))}
+  catch(e){out.innerHTML='<div class="res">計算中にエラーが発生しました：'+e.message+'</div>';return}
+  const el=document.getElementById('rprog');if(el)el.textContent='連戦計算中… '+k+'/'+trials;
+  if(k<trials){setTimeout(step,0);return}
+  const avg=f=>R.reduce((a,x)=>a+f(x),0)/R.length;
+  const dist={};R.forEach(x=>dist[x.wins]=(dist[x.wins]||0)+1);
+  const remAvg=[];for(let i=0;i<maxB;i++){const a=R.filter(x=>x.rem.length>i);if(a.length<trials*.05)break;
+   remAvg.push({i:i+1,n:a.length,v:a.reduce((s,x)=>s+x.rem[i],0)/a.length})}
+  out.innerHTML='<div class="res"><h3>連戦シミュレーション（想定19＋S6 12編成をランダム順・残兵引き継ぎ・最大'+maxB+'連戦・'+trials+'回試行）</h3>'
+  +'<div>平均撃破編成数 <b>'+avg(x=>x.wins).toFixed(2)+'</b>／平均連戦数 <b>'+avg(x=>x.battles).toFixed(2)+'</b>／大将撃破で終了 '
+  +(avg(x=>x.leaderDead?1:0)*100).toFixed(1)+'％／'+maxB+'連戦完走 '+(avg(x=>x.full?1:0)*100).toFixed(1)+'％</div>'
+  +'<div class="legend" style="margin-top:6px">撃破編成数の分布：'+Object.keys(dist).sort((a,b)=>a-b).map(w=>w+'編成 '+(dist[w]/trials*100).toFixed(0)+'％').join('／')+'</div>'
+  +'<div class="legend" style="margin-top:6px">平均残兵率の推移：'+remAvg.map(x=>x.i+'戦目 '+(x.v*100).toFixed(0)+'％').join(' → ')+'</div>'
+  +'</div>';
+  out.scrollIntoView({behavior:'smooth'})};
+ setTimeout(step,20)}
+document.getElementById('rensen').onclick=()=>runRensen();
 function runDetail(i,kind){const list=kind==='s6'?S6TPL:kind==='starter'?STARTER_TPL:TPL,f=list[i];if(!f)return;const n=Math.max(10,Math.min(2000,+document.getElementById('n').value||200));if(kind==='s6')s6Sel[1]=i;else if(kind!=='starter')tplSel[1]=i;teams[1]=tplTeam(f,kind==='starter'?0:tprk());render();
  out.innerHTML='<div class="res">詳細を計算中…</div>';
  setTimeout(()=>{const starterRun=kind==='starter'&&!STARTER_STATE.enabled;
