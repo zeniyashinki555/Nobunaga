@@ -724,10 +724,10 @@ function evaluate(r,ta,tb){const o=[],n=r.n,me=[0,1,2].map(i=>r.ag[i]),en=[3,4,5
  else if(cd<.1)o.push({c:'ok',t:`大将${nmA(0)}の撃破率は${Math.round(cd*100)}％と安定しています。`});
  const ek=en[0].dead/n;if(ek>.6)o.push({c:'ok',t:`敵大将を${Math.round(ek*100)}％の試行で撃破できており、決着力があります。`});
  {const mor0=ta.morale==null?(CFG.morale?CFG.morale[0]:100):ta.morale,mor1=tb.morale==null?(CFG.morale?CFG.morale[1]:100):tb.morale;
-  if(mor0<100)o.push({c:'bad',t:`自軍の士気が${mor0}で、与ダメージが${(moraleMul(mor0)*100).toFixed(1)}％に低下しています（100未満は1につき-0.7％）。編成を変えなくても、士気100で当たるだけで勝率が大きく変わる場合があります（下の条件改善比較を参照）。`});
+  if(mor0<100)o.push({c:'bad',t:`自軍の士気が${mor0}で、与ダメージが${(moraleMul(mor0)*100).toFixed(1)}％に低下しています（100未満は1につき-0.7％）。編成を変えなくても、士気100で当たるだけで勝率が大きく変わる場合があります（下の改善の優先順位を参照）。`});
   if(mor1<100)o.push({c:'ok',t:`敵軍の士気が${mor1}で、敵の与ダメージは${(moraleMul(mor1)*100).toFixed(1)}％に低下しています。`});
   const la=teamLvInfo(ta),lb=teamLvInfo(tb),dlv=lb.lv-la.lv;
-  if(dlv>=2)o.push({c:'warn',t:`兵種レベルが自軍${la.lv}・敵軍${lb.lv}で${dlv}差あります（属性補正で約${(dlv*CFG.lve).toFixed(0)}％分の差）。兵種Lvを上げることは、編成変更と同じくらい効く条件改善です（下の条件改善比較を参照）。`});
+  if(dlv>=2)o.push({c:'warn',t:`兵種レベルが自軍${la.lv}・敵軍${lb.lv}で${dlv}差あります（属性補正で約${(dlv*CFG.lve).toFixed(0)}％分の差）。兵種Lvを上げることは、編成変更と同じくらい効く条件改善です（下の改善の優先順位を参照）。`});
   else if(dlv<=-2)o.push({c:'ok',t:`兵種レベルは自軍${la.lv}・敵軍${lb.lv}で、自軍が${-dlv}上回っています（属性補正で約${(-dlv*CFG.lve).toFixed(0)}％分の優位）。`})}
  const tm=TM[ta.ty][tb.ty];
  if(tm>=1.04)o.push({c:'ok',t:`兵種相性は有利です（平均${tm.toFixed(2)}倍：自軍 ${ta.ty} ／ 敵軍 ${tb.ty}）。`});
@@ -840,17 +840,45 @@ function runSuggest(){const tok=++SGRUN,box=document.getElementById('sug'),cfg={
  const gen=suggestGen(cfg,tok,t=>{const el=document.getElementById('prog');if(el)el.textContent=t});
  const step=()=>{if(tok!==SGRUN)return;const t0=performance.now();let r;try{do{r=gen.next();if(r.done){SUG=(r.value&&r.value.steps)||[];box.innerHTML=sugHTML(r.value);return}}while(performance.now()-t0<30)}catch(e){box.innerHTML='<div class="legend">改善案の探索中にエラーが発生しました：'+e.message+'</div>';return}setTimeout(step,0)};step()}
 const effMorale=(t,si)=>t.morale==null?(CFG.morale?CFG.morale[si]:100):t.morale;
-function condCompare(ta,tb){const mor0=effMorale(ta,0),la=teamLvInfo(ta),lb=teamLvInfo(tb),vars=[];
- if(mor0<100){const t=cloneT(ta);t.morale=100;vars.push({d:`士気を${mor0}→100にして当たる`,t})}
- if(lb.lv>la.lv&&la.lv<la.cap){const t=cloneT(ta);t.lvb=Math.min(10,(ta.lvb==null?CFG.lvb:ta.lvb)+3);const nl=teamLvInfo(t).lv;
-  if(nl>la.lv)vars.push({d:`兵種レベルを+3する（部隊Lv${la.lv}→${nl}）`,t})}
- if(vars.length===2){const t=cloneT(ta);t.morale=100;t.lvb=Math.min(10,(ta.lvb==null?CFG.lvb:ta.lvb)+3);
-  vars.push({d:'士気100＋兵種レベル+3の両方',t})}
- if(!vars.length)return[];
- const N=300,run=T=>{rnd=seededRnd(20261231);try{return sim(T,tb,N,false).wr}finally{rnd=Math.random}};
- const base=run(cloneT(ta));
- return vars.map(v=>{const w=run(v.t),df=w-base;
-  return{c:df>=5?'ok':df>0?'warn':'warn',t:`【条件改善】${v.d}：勝率 約${base.toFixed(0)}％ → 約${w.toFixed(0)}％（${df>=0?'+':''}${df.toFixed(0)}ポイント、同シード${N}戦の比較。編成変更なしで条件だけを変えた推定です）`}})}
+let PRIOTOK=0;
+function* scoreG(T,tb,N,seed){let sc=0;
+ try{for(let i=0;i<N;i++){rnd=seededRnd(seed+i*7919);const b=battle(T,tb);sc+=b.res>0?1:b.res===0?.5:0;
+  if(i%20===19){rnd=Math.random;yield}}}finally{rnd=Math.random}
+ return sc/N*100}
+function* prioGen(ta,tb,tok){
+ const base=yield* scoreG(cloneT(ta),tb,300,777),items=[],mor0=effMorale(ta,0),la=teamLvInfo(ta),lb=teamLvInfo(tb);
+ if(mor0<100){const t=cloneT(ta);t.morale=100;const w=yield* scoreG(t,tb,300,777);
+  items.push({d:`士気を${mor0}→100にして当たる`,w,why:`与ダメージが${(moraleMul(mor0)*100).toFixed(1)}％から100％に戻ります。連戦で士気が落ちた状態では、この格の相手に当たらないのが正解です`})}
+ if(lb.lv>la.lv&&la.lv<la.cap){const mk=up=>{const t=cloneT(ta);t.lvb=Math.min(10,(ta.lvb==null?CFG.lvb:ta.lvb)+up);return t};
+  const t3=mk(3),nl3=teamLvInfo(t3).lv;
+  if(nl3>la.lv){const w=yield* scoreG(t3,tb,300,777);
+   items.push({d:`兵種レベルを+3する（部隊Lv${la.lv}→${nl3}）`,w,why:`敵軍Lv${lb.lv}との属性補正差（約${((lb.lv-la.lv)*CFG.lve).toFixed(0)}％分）を埋める条件改善です`})}
+  if(lb.lv-la.lv>=5){const te=mk(lb.lv-la.lv),nle=teamLvInfo(te).lv;
+   if(nle>nl3){const w=yield* scoreG(te,tb,300,777);
+    items.push({d:`兵種レベルを敵と同等にする（部隊Lv${la.lv}→${nle}、中期的）`,w,why:'属性補正差をなくす条件改善です。時間はかかりますが確実に効きます'})}}}
+ const cands=neighbors(ta,{ord:false,tac:true,gen:false,hs:false,ty:false,rk:false,scope:'meta',excl:SGC.excl}).filter(c=>c.d.includes('の戦法'));
+ for(let i=0;i<cands.length;i++){if(tok!==PRIOTOK)return null;cands[i].s=yield* scoreG(cands[i].t,tb,4,101)}
+ cands.sort((a,b)=>b.s-a.s);let pool=cands.slice(0,12);
+ for(const c of pool){if(tok!==PRIOTOK)return null;c.s=yield* scoreG(c.t,tb,60,202)}
+ pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,3);
+ const KN={a:'能動',t:'突撃',c:'指揮',p:'受動'};
+ for(const c of pool){if(tok!==PRIOTOK)return null;const w=yield* scoreG(c.t,tb,300,777);
+  const nw=(c.d.split('→「')[1]||'').replace('」','');
+  items.push({d:c.d,w,tac:1,why:`${KN[TC[nw]&&TC[nw].k]||''}戦法「${nw}」への入替が、この相手への候補（A以上全${cands.length}件）の中で上位でした`})}
+ items.forEach(x=>x.df=x.w-base);items.sort((a,b)=>b.df-a.df);let nt=0;const items2=items.filter(x=>!x.tac||++nt<=2);
+ return{base,items:items2}}
+function prioHTML(r){if(!r)return'';
+ const good=r.items.filter(x=>x.df>2);
+ if(!good.length)return`<h3>改善の優先順位</h3><div class="legend">現在の勝率は約${r.base.toFixed(0)}％。士気・兵種Lv・戦法入替（A以上全候補）を同シード300戦で比較しましたが、+2ポイントを超える改善は見つかりませんでした。現状維持で問題ありません。</div>`;
+ return`<h3>改善の優先順位</h3><ol style="margin:4px 0;padding-left:22px;line-height:1.8">`+
+  good.map(x=>`<li><b>${x.d}</b>：勝率 約${r.base.toFixed(0)}％ → 約${x.w.toFixed(0)}％（+${x.df.toFixed(0)}ポイント）。${x.why}。</li>`).join('')+
+  `</ol><div class="legend">※ 各対策を単独で適用した場合の同シード300戦比較です。複数を組み合わせるとさらに上がる場合があります。所持していない戦法が候補に出る場合は、下の改善案探索の除外欄に入れてください。詳しい探索は「自軍の改善案を探す」で行えます。</div>`}
+function startPrio(ta,tb){const tok=++PRIOTOK,el=document.getElementById('prio');if(!el)return;
+ const gen=prioGen(ta,tb,tok);
+ const step=()=>{if(tok!==PRIOTOK)return;const t0=performance.now();let r;
+  try{do{r=gen.next();if(r.done){const e2=document.getElementById('prio');if(e2&&r.value)e2.innerHTML=prioHTML(r.value);return}}while(performance.now()-t0<30)}
+  catch(e){const e2=document.getElementById('prio');if(e2)e2.innerHTML='<div class="legend">改善の優先順位の計算中にエラーが発生しました：'+e.message+'</div>';return}
+  setTimeout(step,0)};setTimeout(step,0)}
 let last=null;
 function logHTML(rr){const lines=rr.log||[];let cur=-1,h='';
  for(const l of lines){if(l.t!==cur){cur=l.t;h+=`<div class="th">${l.t===0?'開戦':'ターン'+l.t}</div>`}
@@ -866,9 +894,9 @@ function show(){const{r,ta,tb}=last,n=r.n,t=tier(r.wr),mx=Math.max(1,...r.hist);
 <div class="legend">平均決着 ${r.turns.toFixed(1)}ターン（勝利時${r.tw.toFixed(1)}／敗北時${r.tl.toFixed(1)}）・終了時の平均残存兵力 自軍${(r.ra*100).toFixed(0)}％・敵軍${(r.rb*100).toFixed(0)}％</div>
 <h3>決着ターンの分布</h3><div class="hist">${r.hist.map((c,i)=>`<div><span>${c}</span><i style="height:${c/mx*70}px"></i>${i?i+'T':'引分'}</div>`).join('')}</div>
 <h3>戦闘結果の詳細（1戦あたりの平均）</h3>${tbl(r,ta,0)}${tbl(r,tb,1)}
-<h3>評価</h3><ul class="ev">${evaluate(r,ta,tb).concat(condCompare(ta,tb)).map(x=>`<li class="${x.c}">${x.t}</li>`).join('')}</ul>
+<h3>評価</h3><ul class="ev">${evaluate(r,ta,tb).map(x=>`<li class="${x.c}">${x.t}</li>`).join('')}</ul><div id="prio"><div class="legend">改善の優先順位を計算中…</div></div>
 <h3>編成改善の提案</h3>${sgHTML()}
-<h3>戦闘ログ</h3><details id="logd" open>${logHTML(last.log)}</details><button class="ghost" style="margin-top:8px" data-act="log">別の1戦のログを見る</button></div>`}
+<h3>戦闘ログ</h3><details id="logd" open>${logHTML(last.log)}</details><button class="ghost" style="margin-top:8px" data-act="log">別の1戦のログを見る</button></div>`;startPrio(ta,tb)}
 document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.target.closest('[data-sv],[data-tpl],[data-s6],[data-filltpl],[data-fills6],[data-td],[data-act],[data-fill],[data-apply]'):null;
  if(!target)return;const d=target.dataset,f=d.fill;
  if(d.sv){svAct(d.sv,+d.s);return}
