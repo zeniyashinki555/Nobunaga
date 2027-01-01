@@ -51,6 +51,30 @@ h3{font-family:'Shippori Mincho',serif;font-size:15px;margin:16px 0 6px}
 .note{font-size:11px;color:var(--soft);line-height:1.7;margin-top:22px}
 .sc{overflow-x:auto;margin:6px 0}
 table{border-collapse:collapse;font-size:12px;width:100%;min-width:560px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:500}
+.dt{margin:10px 0 14px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.dt h4{margin:0;padding:6px 10px;font:700 13px 'Shippori Mincho',serif;color:#fff;background:var(--a)}
+.dt.enemy h4{background:var(--b)}
+.dt table{min-width:0;table-layout:fixed;font-size:clamp(10px,2.8vw,12px)}
+.dt th,.dt td{padding:5px 2px;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top}
+.dt thead th{background:color-mix(in srgb,var(--card) 75%,var(--bg2));position:sticky;top:0}
+.dt tbody tr:nth-child(even){background:color-mix(in srgb,var(--card) 72%,var(--bg))}
+.dt td:first-child{font-weight:700;white-space:normal;word-break:break-all;line-height:1.3}
+.dt .top{color:var(--gold)}
+.dt .bar2{display:block;height:4px;background:var(--line);border-radius:2px;margin-top:3px;overflow:hidden}
+.dt .bar2 i{display:block;height:100%;background:var(--a)}
+.dt.enemy .bar2 i{background:var(--b)}
+.dt .bar2.heal i{background:var(--ok)}
+.dt .sub{display:block;color:var(--soft);font-size:.85em;line-height:1.3}
+.dt .tac{padding:6px 10px 8px;border-top:1px solid var(--line);font-size:clamp(10px,2.8vw,12px)}
+.dt .tac b{display:block;margin:4px 0 2px}
+.dt .trow{display:grid;grid-template-columns:7.2em 3.6em 4.1em minmax(20px,1fr);gap:4px;align-items:center;padding:2px 0}
+.dt .thead{color:var(--soft);font-size:.85em;padding:0}
+.dt .trow .f{color:var(--soft)}
+.dt .trow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt .trow .n{text-align:right;font-variant-numeric:tabular-nums}
+.dt .trow .bar2{margin:0}
+.dt .ctl{color:var(--soft);margin-top:2px}
+@media (max-width:480px){main{padding:0 8px}.res{padding:12px 8px}.dt .tac{padding:6px 8px 8px}}
 .ev{list-style:none;padding:0;margin:0}.ev li{font-size:13px;line-height:1.7;padding:6px 10px;border-left:4px solid var(--line);margin:5px 0;background:color-mix(in srgb,var(--card) 70%,var(--bg))}
 .ev li.ok{border-color:var(--ok)}.ev li.warn{border-color:var(--gold)}.ev li.bad{border-color:var(--b)}
 .sg{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin:6px 0;font-size:13px}.sg button{width:64px;flex:0 0 64px}
@@ -67,11 +91,12 @@ details{border:1px solid var(--line);border-radius:4px;padding:8px 10px}summary{
 <p id="sub"></p>
 </header>
 <main>
+<details class="set" id="ownbox" style="text-align:left"></details>
 <div class="teams"><div class="panel" id="p0" style="--c:var(--a)"></div><div class="panel" id="p1" style="--c:var(--b)"></div></div>
 <details class="set"><summary>詳細設定（兵種レベル・COST上限・天守レベル・武将レベル・士気）</summary>
 <div class="row"><label>COST上限<input id="cfgcap" type="number" value="20" min="6" max="30"></label><label>基礎の兵種レベル<input id="cfglvb" type="number" value="5" min="0" max="10"></label></div>
 <div class="row"><label>兵種LV1あたりの属性補正（％）<input id="cfglve" type="number" value="2" step="0.1"></label><label>天守レベル（築城名手）<input id="cfgtenshu" type="number" value="10" min="0" step="1"></label><label>武将レベル<input id="cfggenlv" type="number" value="50" min="1" max="50" step="1"></label><label>自軍の士気<input id="cfgmor0" type="number" value="100" min="0" max="150" step="0.5"></label><label>敵軍の士気<input id="cfgmor1" type="number" value="100" min="0" max="150" step="0.5"></label></div>
-<div class="legend" style="margin-top:6px">兵種レベル＝基礎レベル＋部隊の武将の特性（槍術・弓術・馬術・砲術など）の合計（上限10、兵種大将1名ごとに＋1）。ランク（凸）が上がるごとに特性が解放されます。ステータス振りポイントはレベル分（Lv50で40pt）＋1凸ごとに10pt（Lv50で0凸40pt・1凸50pt・5凸90pt）です。兵種レベルは1あたり属性+2％（実戦で騎馬Lv5＝110％・鉄砲Lv11＝122％を確認）。士気は100未満で1につき与ダメージ-0.7％（実戦：士気78で与ダメージ84.60％）、100超は100％上限として扱います。数値は編集できます。</div></details>
+<div class="legend" style="margin-top:6px">兵種レベル＝基礎レベル＋部隊の武将の特性（槍術・弓術・馬術・砲術など）の合計（上限10、兵種大将1名ごとに＋1）。ランク（凸）が上がるごとに特性が解放されます。ステータス振りポイントはレベル分（Lv10・20・30・40・50達成ごとに10pt、Lv50で50pt）＋1凸ごとに10pt（Lv50で0凸50pt・1凸60pt・5凸100pt）です。兵種レベルは1あたり属性+2％（実戦で騎馬Lv5＝110％・鉄砲Lv11＝122％を確認）。士気は100未満で1につき与ダメージ-0.7％（実戦：士気78で与ダメージ84.60％）、100超は100％上限として扱います。数値は編集できます。</div></details>
 <div class="bar">
 <label>試行回数<input id="n" type="number" value="200" min="10" max="2000" step="10"></label>
 <button class="go" id="run">出陣</button>
@@ -97,8 +122,8 @@ function setStarterMode(enabled,lv=STARTER_STATE.lv){STARTER_STATE.lv=lv;
  if(enabled&&!STARTER_STATE.snapshot){STARTER_STATE.snapshot={cfgLvb:CFG.lvb,tenshuLv:CFG.tenshuLv!=null?CFG.tenshuLv:10,
   enemyNoKamon:!!(typeof teams!=='undefined'&&teams[1]&&teams[1].noKamon)}}
  STARTER_STATE.enabled=!!enabled;
- if(STARTER_STATE.enabled){CFG._savedLvb=CFG._savedLvb??CFG.lvb;CFG._savedTenshuLv=CFG._savedTenshuLv??CFG.tenshuLv;CFG.lvb=0;CFG.tenshuLv=0}
- else if(STARTER_STATE.snapshot){CFG.lvb=STARTER_STATE.snapshot.cfgLvb;CFG.tenshuLv=STARTER_STATE.snapshot.tenshuLv;delete CFG._savedLvb;delete CFG._savedTenshuLv}
+ if(STARTER_STATE.enabled){CFG.lvb=0;CFG.tenshuLv=0}
+ else if(STARTER_STATE.snapshot){CFG.lvb=STARTER_STATE.snapshot.cfgLvb;CFG.tenshuLv=STARTER_STATE.snapshot.tenshuLv}
  if(typeof teams!=='undefined'&&teams[1]){
   if(STARTER_STATE.enabled){teams[1].noKamon=true;teams[1].starterLv=lv}
   else if(STARTER_STATE.snapshot){teams[1].noKamon=STARTER_STATE.snapshot.enemyNoKamon;delete teams[1].starterLv;STARTER_STATE.snapshot=null}}
@@ -143,7 +168,7 @@ function kamonWithTraits(team){if(!team||team.length<3)return null;const forces=
 function kamon(team,side){return getEffectiveKamon(team,side)}
 function applyGunyuStat({baseStat,rateBonus=0,gunyuMatch=false,flatBonus=0}){const gunyuRate=gunyuMatch?0.07:0;const totalStat=(baseStat||0)*(1+(rateBonus||0)+gunyuRate)+(flatBonus||0);return Math.max(0,totalStat)}
 function kamonText(team,side){const k=kamon(team,side);if(team&&team.noKamon)return'同門効果OFF';if(k)return`家紋統一：${k}（全能力＋${k==='群雄'?7:10}％）`;return '家紋混成（ボーナスなし）'}
-function effBase(s,ty,team,tl,side){const g=R[s.g],km=kamon(team,side),kk=km&&km!=='群雄'?1.1:1,gunyu=km==='群雄';tl=tl||teamLvInfo(team);const m=1+CFG.lve/100*tl.lv,al=s.al||(g.p>=g.i?'p':'i'),b={l:g.l,p:g.p,i:g.i,s:g.s};const pts=(STARTER_STATE.enabled&&side===1)?0:Math.floor(((CFG.genLv==null?50:CFG.genLv)-1)/10)*10+(s.rk||0)*10;if(/^(?:[lpis]\d+)+$/.test(al)){let used=0;for(const mm of al.matchAll(/([lpis])(\d+)/g)){const v=Math.min(+mm[2],Math.max(0,pts-used));b[mm[1]]+=v;used+=v}}else al.split('').forEach(k=>{if(b[k]!=null)b[k]+=pts/al.length});
+function effBase(s,ty,team,tl,side){const g=R[s.g],km=kamon(team,side),kk=km&&km!=='群雄'?1.1:1,gunyu=km==='群雄';tl=tl||teamLvInfo(team);const m=1+CFG.lve/100*tl.lv,al=s.al||(g.p>=g.i?'p':'i'),b={l:g.l,p:g.p,i:g.i,s:g.s};const pts=(STARTER_STATE.enabled&&side===1)?0:Math.floor((CFG.genLv==null?50:CFG.genLv)/10)*10+(s.rk||0)*10;if(/^(?:[lpis]\d+)+$/.test(al)){let used=0;for(const mm of al.matchAll(/([lpis])(\d+)/g)){const v=Math.min(+mm[2],Math.max(0,pts-used));b[mm[1]]+=v;used+=v}}else al.split('').forEach(k=>{if(b[k]!=null)b[k]+=pts/al.length});
  const st={l:0,p:0,i:0,s:0};actTraits(s).forEach(n=>{const d=TRX(n);if(d&&d[0]==='st')st[d[1]]+=d[2]});
  const calc=(k,lv)=>gunyu?applyGunyuStat({baseStat:b[k],rateBonus:st[k]/100+(lv?m-1:0),gunyuMatch:true}):b[k]*(1+st[k]/100)*(lv?m:1)*kk;
  const tk=(team&&team[0]===s&&!g.fm&&team.some(x=>actTraits(x).includes('短刀の契')))?1.02:1;
@@ -178,7 +203,7 @@ const nm=u=>(u.side?'敵・':'自・')+u.n;
 const lg=(s,t0)=>{if(LOG)LOG.push({t:t0===undefined?turn:t0,s})};
 const CL={xm:'無策',xf:'封撃',xk:'威圧',xc:'混乱',xh:'疲弊',xt:'挑発',xp:'麻痺',xn:'牽制',xb:'回復不可',xa:'萎縮'};
 const CTLN=CL;
-let CURK='',LASTOV=false,CURPREP=0;
+let CURK='',LASTOV=false,CURPREP=0,CURATTR=null;
 const TU={伊賀忍者:'弓',甲斐弓騎兵:'弓',三河弓兵隊:'弓',薩摩鉄砲兵:'鉄砲',鉄砲僧兵:'鉄砲',竜騎兵:'鉄砲',赤備え隊:'騎馬',母衣武者:'騎馬',越後先手組:'騎馬',僧兵:'槍',大太刀力士隊:'槍',三河武士:'槍',一領具足:'槍',武士之鑑:'騎馬',武者の覚え:'騎馬'};
 for(const n in TU)if(!TC[n])throw new Error('TU '+n);
 const HP=[[0,0],[261,28.5],[1000,102.8],[2000,204.3],[3500,284.6],[5000,336],[10000,440]];
@@ -208,7 +233,7 @@ function pick(sc,pool,self){const al=pool.filter(u=>u.tr>0);if(sc==='r')sc='1';
  const a=al.slice(),o=[],n=+sc,en=a.length&&a[0].side!==self.side,wgt=z=>(z.w2||1)*(z.hg&&z.hg.yodo&&turn>=4?1.5:1);
  while(o.length<n&&a.length){let i=0;if(en){let tot=a.reduce((s,z)=>s+wgt(z),0),r=rnd()*tot;for(;i<a.length;i++){r-=wgt(a[i]);if(r<=0)break}if(i>=a.length)i=a.length-1}else i=Math.floor(rnd()*a.length);o.push(a.splice(i,1)[0])}
  return o}
-function heal(d,rate,src,raw){if(d.tr<=0||d.fl.xb>=turn)return 0;
+function heal(d,rate,src,raw,attr){if(d.tr<=0||d.fl.xb>=turn)return 0;
  const cap=raw?rate:rate/100*(1.02*st(src,HSTAT[CUR]||'i')+Hf(src.tr))*(1+(src.hg.heal||0)/100)*(1+(d.hg.hr||0)/100);
  const room=Math.min(d.wd,d.mx-d.tr),h=Math.round(Math.min(cap,room));LASTOV=cap>room;if(h<=0)return 0;const lowBefore=src.hg.teate&&d.side===src.side&&d.tr<=Math.min(...S[src.side].filter(z=>z.tr>0).map(z=>z.tr));d.tr+=h;d.wd-=h;d.st.healed+=h;src.st.heal+=h;if(LOG)lg(`${nm(d)} 兵力回復 +${h.toLocaleString()}（${CUR}・残${d.tr.toLocaleString()}）`);
  if(lowBefore&&!d.mods.some(m=>m.tg==='teate'&&m.u>=turn)){d.mods.push({k:'ar',v:6,u:turn,tg:'teate'});if(LOG)lg(`${nm(src)} 手当の心得：${nm(d)}の被ダメージ-6％（1T）`)}
@@ -255,7 +280,7 @@ function hit(a,d,rate,kind,o){if(d.tr<=0||(a.tr<=0&&!(o&&o.dot)))return;
  let mihataCut=0;
  if(d.mihata&&x>0&&rnd()<.4*Math.min(1,st(d,'p')/200)){mihataCut=Math.round(40*Math.min(1,st(d,'i')/200));x*=(1-mihataCut/100)}
  x=applyBourakuDiff(a,d,kind,x);x=Math.min(Math.round(x),d.tr);d.tr-=x;d.wd+=x*.896;d.st.kia+=x*.104;
- a.st.dealt+=x;d.st.taken+=x;d.dmgCur=(d.dmgCur||0)+x;a.st.by[CUR]=(a.st.by[CUR]||0)+x;if(x>0)a.dmgT=true;
+ a.st.dealt+=x;d.st.taken+=x;d.dmgCur=(d.dmgCur||0)+x;{const _a=(o&&o.attr)||CURATTR||a,_k=CUR.replace(/（.*）$/,'');_a.st.by[_k]=(_a.st.by[_k]||0)+x}if(x>0)a.dmgT=true;
  if(LOG)lg(`${nm(a)} → ${nm(d)}：${CUR} ${cr?`<span class="dmg-cr">兵刃${x.toLocaleString()}</span>`:qs?`<span class="dmg-qs">計略${x.toLocaleString()}</span>`:`${kind==='b'?'兵刃':'計略'}${x.toLocaleString()}`}${cr?'（会心）':''}${qs?'（奇策）':''}${ty?`（大勇+${ty}％）`:''}${kr?`（活路-${kr}％）`:''}${rs?`（乱戦-${rs}％）`:''}${hz?'（破陣の勢い+6％）':''}${mihataCut?`（御旗楯無 被ダメージ-${mihataCut}％）`:''}${hsk?`（兵勢連鎖+${hsk}％）`:''}${ym?`（勇猛果敢-${ym.toFixed(1)}％）`:''}${dt2?`（脱兎の如し-${dt2.toFixed(1)}％）`:''}（残${d.tr.toLocaleString()}）`);
  if(d.tr<=0){d.st.dead=turn;if(LOG)lg(`${nm(d)} 戦闘不能${d.idx===0?'（大将撃破）':''}`)}
  const lf=sum(a,'lf');if(lf&&kind==='b'&&a.tr>0)heal(a,x*lf/100,a,true);
@@ -265,8 +290,8 @@ function hit(a,d,rate,kind,o){if(d.tr<=0||(a.tr<=0&&!(o&&o.dot)))return;
   if(d.fdT!==turn){d.fdT=turn;const ow=S[d.side].find(z=>z!==d&&z.tr>0&&z.sp2&&z.sp2['剛毅木訥']);if(ow&&a.tr>0&&rnd()<.45){const sv=CUR;CUR='剛毅木訥';hit(ow,a,86,'b',{nr:1});heal(d,86,ow);CUR=sv}}
   if(o.nm&&d.mihata&&d.tr>0&&a.tr>0&&rnd()<.4*Math.min(1,st(d,'l')/200)){
    const al=S[d.side].filter(z=>z!==d&&z.tr>0);if(al.length){const z=al[Math.floor(rnd()*al.length)];
-    const sv=CUR,sk=CURK;CUR='御旗楯無';CURK='p';z.st.fire['御旗楯無']=(z.st.fire['御旗楯無']||0)+1;
-    if(LOG)lg(`${nm(d)} 御旗楯無：${nm(z)}が攻撃者へ兵刃94％`);hit(z,a,94,'b',{nr:1});CUR=sv;CURK=sk}}
+    const sv=CUR,sk=CURK;CUR='御旗楯無';CURK='p';d.st.fire['御旗楯無']=(d.st.fire['御旗楯無']||0)+1;
+    if(LOG)lg(`${nm(d)} 御旗楯無：${nm(z)}が攻撃者へ兵刃94％`);hit(z,a,94,'b',{nr:1,attr:d});CUR=sv;CURK=sk}}
   if(o.nm&&S[d.side].mw){const mw=S[d.side].mw;mw.cnt++;if(mw.cnt>=mw.need&&!mw.pend&&mw.n<4)mw.pend=true}
   if(a.mk&&a.mk.t===turn&&a.mk.o.tr>0&&rnd()<.8){const sv=CUR;CUR='同気連枝';heal(d,x*.28,a.mk.o,true);CUR=sv}
   if(a.tr>0&&a.sp['無形の位']&&rnd()<.6)d.mods.push({k:'et',v:7,u:turn});
@@ -293,7 +318,7 @@ function hit(a,d,rate,kind,o){if(d.tr<=0||(a.tr<=0&&!(o&&o.dot)))return;
   if(d.sp['紅炉点雪']){d.dm=(d.dm||0)+x;while(d.dm>=d.mx*.1&&(d.rl||0)<3){d.dm-=d.mx*.1;d.rl=(d.rl||0)+1;d.mods.push({k:'lf',v:3,u:99})}}
   if(d.sp['死守']&&!d.shi&&d.tr>0&&d.tr<=d.mx*.5){d.shi=1;const sv=CUR;CUR='死守';heal(d,300,d);CUR=sv}
   if(a.sp2&&a.sp2['七本槍筆頭']&&a.tr>0&&kind==='b'&&!o.ranbu){
-   if(o.nm)S[d.side].filter(z=>z!==d&&z.tr>0).forEach(z=>{const sv=CUR,sk=CURK;CUR='七本槍筆頭（乱舞）';CURK='p';hit(a,z,66.4,'b',{ranbu:1,nr:1});CUR=sv;CURK=sk});
+   if(o.nm){a.st.fire['七本槍筆頭']=(a.st.fire['七本槍筆頭']||0)+1;S[d.side].filter(z=>z!==d&&z.tr>0).forEach(z=>{const sv=CUR,sk=CURK;CUR='七本槍筆頭（乱舞）';CURK='p';hit(a,z,66.4,'b',{ranbu:1,nr:1});CUR=sv;CURK=sk})};
    a.lockN=(a.lockN||0)+1;
    if(a.lockN%5===0&&(a.lockSt||0)<(a.ls?5:3)){a.lockSt=(a.lockSt||0)+1;
     if(LOG)lg(`${nm(a)} 七本槍筆頭：攻撃対象固定確率+9.4％（${a.lockSt}/${a.ls?5:3}回）`)}}
@@ -309,7 +334,7 @@ function hit(a,d,rate,kind,o){if(d.tr<=0||(a.tr<=0&&!(o&&o.dot)))return;
     S[1-a.side].filter(z=>z.tr>0).forEach(z=>hit(a,z,120,'s',{nana72:1,nr:1}));
     CUR=sv;CURK=sk;a._nana72Busy=false}}
   if(d.ls&&d.n==='北条氏康'&&d.tr>0&&d.iw<=0&&d._lsHealT!==turn){d._lsHealT=turn;const sv=CUR;CUR='相模の獅子';if(LOG)lg(`${nm(d)} 大将技：鉄壁不発で回復`);heal(d,40,d);CUR=sv}}
- if(o.nm&&!o.nc&&d.tr>0&&d.cn&&rnd()*100<d.cn.p&&!kenatsuCheck(d)&&d.tr>0){const sv=CUR;CUR=d.cn.src||'反撃';hit(d,a,d.cn.v,'b',{nc:1,nm:1});
+ if(o.nm&&!o.nc&&d.tr>0&&d.cn&&rnd()*100<d.cn.p&&!kenatsuCheck(d)&&d.tr>0){const sv=CUR;CUR=d.cn.src||'反撃';d.st.fire[CUR]=(d.st.fire[CUR]||0)+1;hit(d,a,d.cn.v,'b',{nc:1,nm:1});
   if(d.cn.src==='古今独歩'&&d.tr>0){const cap=d.ls?10:8;d.kokSt=Math.min(cap,(d.kokSt||0)+1);
    d.mods.push({k:'lf',v:4,u:99,tg:'kokin'});d._ct=-1;
    if(LOG)lg(`${nm(d)} 古今独歩：離反+4％（重ねがけ${d.kokSt}/${cap}回・合計${d.kokSt*4}％）`);
@@ -356,7 +381,7 @@ const RNDC={xw:['xm','xf'],xv:['xf','xm','xk','xc'],xu:['xc','xf','xm','xh']};
 function run(u,k,x){if(u.tr<=0)return;const me=S[u.side],en=S[1-u.side],c=k.c;if(c==='dg'||c==='yh'||c==='hm')return;
  if(c==='kt'){const d=etg(u,{sc:'1'},x)[0];if(d){hit(u,d,156,'s',{});
    const al=S[u.side].filter(z=>z.tr>0).sort((a,b)=>st(b,'p')-st(a,'p'))[0];
-   if(al&&d.tr>0){if(LOG)lg(`${nm(u)} 啄木鳥：武勇最高の${nm(al)}が同じ対象へ兵刃160％`);hit(al,d,160,'b',{})}
+   if(al&&d.tr>0){if(LOG)lg(`${nm(u)} 啄木鳥：武勇最高の${nm(al)}が同じ対象へ兵刃160％`);hit(al,d,160,'b',{attr:u})}
    if(d.tr>0)ctl(u,d,'xk',1,35,x)}return}
  if(c==='sb'){u.sanpo=turn+1;if(LOG)lg(`${nm(u)} 三方挟撃：次ターン開始時に友軍複数が敵単体へ174％`);return}
  if(c==='tn'){const tg=hT('2',me,u,x);tg.forEach(d=>heal(d,k.v,u));
@@ -372,7 +397,7 @@ function run(u,k,x){if(u.tr<=0)return;const me=S[u.side],en=S[1-u.side],c=k.c;if
  if(c==='hv'){if(x.ov)hT(k.sc,me,u,x).forEach(d=>heal(d,k.v,u));return}
  if(c==='or'){if(rnd()<.5)etg(u,{sc:k.sc},x).forEach(d=>hit(u,d,k.v,'s',{}));else hT(k.sc,me,u,x).forEach(d=>heal(d,k.v,u));return}
  if(c==='ny'){const cnt=2+Math.floor(rnd()*3);if(LOG)lg(`${nm(u)}「${CUR}」${cnt}回抽選`);for(let i=0;i<cnt;i++){if(u.tr<=0)break;if(rnd()<.5){const d=etg(u,{sc:'1'},{} )[0];if(d)hit(u,d,k.v,'s',{})}else hT('1',me,u,{}).forEach(d=>heal(d,k.t,u))}return}
- if(c==='kz'){me.filter(z=>z.tr>0).forEach(z=>{if(z.tr<=0)return;if(z.dbl||sum(z,'db')>0)heal(z,k.t,z);else{const d=etg(z,{sc:'1'},{} )[0];if(d)hit(z,d,k.v,st(z,'p')>=st(z,'i')?'b':'s',{})}});return}
+ if(c==='kz'){me.filter(z=>z.tr>0).forEach(z=>{if(z.tr<=0)return;if(z.dbl||sum(z,'db')>0)heal(z,k.t,z,false,u);else{const d=etg(z,{sc:'1'},{} )[0];if(d)hit(z,d,k.v,st(z,'p')>=st(z,'i')?'b':'s',{attr:u})}});return}
  if(c==='bk'){en.filter(z=>z.tr>0).forEach(d=>{if(d.mods.some(m=>m.k==='dp'&&m.u>=turn))hit(u,d,140,'b',{});else d.mods.push({k:'dp',v:108,u:turn+1,src:u,nm:CUR})});return}
  if(c==='ds'){etg(u,k,x).forEach(d=>dispel(d,k.v));return}
  if(c==='nf'){atg(u,{sc:'s'},x).forEach(d=>d.noNA=true);return}
@@ -418,10 +443,10 @@ const exec=(u,t,x)=>{if(u.tr<=0)return;if(t.k==='a'||t.k==='t')gainTame(u);CUR=t
   else if(u.n==='立花誾千代'&&S[1-u.side].some(z=>z.tr>0&&z.fl.xp>=turn)&&rnd()<.16){u._lsRe=1;if(LOG)lg(`${nm(u)} 大将技：疾風迅雷をもう1回発動`);exec(u,t,x);u._lsRe=0}
   else if(u.n==='柴田勝家'&&turn>=5){const tg=S[u.side].filter(z=>z!==u&&z.tr>0&&debuffCount(z)>0).sort((a,b)=>debuffCount(b)-debuffCount(a))[0];if(tg){if(LOG)lg(`${nm(u)} 大将技：${nm(tg)}の弱体化を2つ浄化`);cleanse(tg,2)}}
   else if(u.n==='柳生宗厳'&&rnd()<.15){const d=pick('1',S[1-u.side],u)[0];if(d)hit(u,d,136,'b',{});const al=hT('1',S[u.side],u,{})[0];if(al)heal(al,128,u);if(LOG)lg(`${nm(u)} 大将技：無刀勢の両効果が同時発動`)}}
- if(u.tr>0&&u.sp2&&u.sp2['風流武者']&&(t.k==='a'||t.k==='t')){u.fc=(u.fc||0)+1;const sv=CUR;CUR='風流武者';if(u.fc===1&&rnd()<.8)hT('2',S[u.side],u,{}).forEach(d=>heal(d,132,u));else if(u.fc===2&&rnd()<.8)S[u.side].filter(z=>z!==u&&z.tr>0).slice(0,2).forEach(z=>z.mods.push({k:'aoM',v:30,u:turn+1}));CUR=sv}};
-function passive(u){if(u.tr<=0)return;for(const t of u.pt){if(u.tr<=0)break;if(u.fl.xa>=turn&&'cp'.includes(t.k)){if(LOG)lg(`${nm(u)}「${t.name}」萎縮により無効`);continue}if(!'cpuf'.includes(t.k)||t.name==='伊達の粋'||t.name==='三河魂'||t.name==='七本槍筆頭'||t.name==='軍神'||t.name==='七十二の計')continue;CUR=t.name;CURK=t.k;const p=(t.tp==null?t.rate:t.tp)/100,every=p>=1,fire=every||rnd()<p;let did=false;
+ if(u.tr>0&&u.sp2&&u.sp2['風流武者']&&(t.k==='a'||t.k==='t')){u.fc=(u.fc||0)+1;const sv=CUR;CUR='風流武者';if(u.fc===1&&rnd()<.8){u.st.fire['風流武者']=(u.st.fire['風流武者']||0)+1;hT('2',S[u.side],u,{}).forEach(d=>heal(d,132,u))}else if(u.fc===2&&rnd()<.8)S[u.side].filter(z=>z!==u&&z.tr>0).slice(0,2).forEach(z=>z.mods.push({k:'aoM',v:30,u:turn+1}));CUR=sv}};
+function passive(u){if(u.tr<=0)return;for(const t of u.pt){if(u.tr<=0)break;if(u.fl.xa>=turn&&'cp'.includes(t.k)){if(LOG)lg(`${nm(u)}「${t.name}」萎縮により無効`);continue}if(!'cpuf'.includes(t.k)||t.name==='伊達の粋'||t.name==='三河魂'||t.name==='七本槍筆頭'||t.name==='軍神'||t.name==='七十二の計')continue;CUR=t.name;CURK=t.k;const p=(t.tp==null?t.rate:t.tp)/100,every=p>=1,fire=every||rnd()<p;let did=false;const _d0=u.st.dealt,_h0=u.st.heal,_ow=t.k==='u'?(S[u.side].find(z=>z.tacs.includes(t))||u):u,_pa=CURATTR;CURATTR=_ow;
  for(const k of t.toks){if(PRC.has(k.c))run(u,k);else if(DMGC.has(k.c)){if(fire){run(u,k);did=true}}else if(k.t>0&&!every&&fire){run(u,k);did=true}}
- if(did)u.st.fire[t.name]=(u.st.fire[t.name]||0)+1}}
+ CURATTR=_pa;if(did||u.st.dealt>_d0||u.st.heal>_h0){_ow._ft=_ow._ft||{};if(t.k!=='u'||_ow._ft[t.name]!==turn){_ow._ft[t.name]=turn;_ow.st.fire[t.name]=(_ow.st.fire[t.name]||0)+1}}}}
 function ntarget(u){let pool=S[1-u.side].filter(x=>x.tr>0);
  if(u.fl.xc>=turn)pool=S[0].concat(S[1]).filter(x=>x.tr>0&&x!==u);
  else if(u.fl.xt>=turn&&u.tb&&u.tb.tr>0)return u.tb;
@@ -432,7 +457,7 @@ function rateOf(u,t){const hg=u.hg;let b=t.rate+sum(u,'ru')+(t.k==='t'?hg.katsur
 function kenatsuCheck(u){const src=u.kenatsuBy;if(!src||src.tr<=0||!(u.kenatsu>0)||u._kenatsuBusy)return false;
  const f=Math.min(1,st(src,'p')/200);
  if(rnd()*100>=45*f)return false;
- u.kenatsu--;u._kenatsuBusy=true;const sv=CUR,sk=CURK;CUR='公方之太刀';CURK='c';
+ u.kenatsu--;u._kenatsuBusy=true;const sv=CUR,sk=CURK;CUR='公方之太刀';CURK='c';src.st.fire['公方之太刀']=(src.st.fire['公方之太刀']||0)+1;
  if(LOG)lg(`${nm(src)} 公方之太刀：${nm(u)}の剣圧を1消費（残${u.kenatsu}）し兵刃追撃`);
  hit(src,u,Math.round(125*f*10)/10,'b',{nr:1});
  CUR=sv;CURK=sk;u._kenatsuBusy=false;
@@ -450,7 +475,7 @@ function act(u){if(u.tr<=0)return;
  const rt=t=>rateOf(u,t);
  if(u.sanpo===turn){u.sanpo=0;const sv=CUR,sk=CURK;CUR='三方挟撃';CURK='a';
   pick('2',S[u.side].filter(z=>z.tr>0),u).forEach(z=>{const d=pick('1',S[1-u.side],z)[0];
-   if(d)hit(z,d,174,st(z,'p')>=st(z,'i')?'b':'s',{})});CUR=sv;CURK=sk;if(over())return}
+   if(d)hit(z,d,174,st(z,'p')>=st(z,'i')?'b':'s',{attr:u})});CUR=sv;CURK=sk;if(over())return}
  if(u.drag){CUR='竜騎兵';CURK='u';if(u.bul<=0){u.bul=rnd()<.25?2:1}else if(rnd()<DRG.s){u.bul--;const d=pick('1',S[1-u.side],u)[0];if(d){u.st.fire['竜騎兵']=(u.st.fire['竜騎兵']||0)+1;hit(u,d,104,st(u,'p')>=st(u,'i')?'b':'s',{})}}}
  if(over())return;
  if(u.ls&&u.sp2&&u.sp2['軍神']&&(u.tame||0)<12){u.tame=(u.tame||0)+1;if(LOG)lg(`${nm(u)} 大将技（軍神）：「溜め」+1（${u.tame}/12）`)}
@@ -458,7 +483,7 @@ function act(u){if(u.tr<=0)return;
   if(rnd()*100<p){const tg=S[1-u.side].filter(z=>z.tr>0).sort((x,y)=>st(x,'l')-st(y,'l'))[0];
    if(tg){u.lockTgt=tg;if(LOG)lg(`${nm(u)} 七本槍筆頭：通常攻撃対象を${nm(tg)}（統率最低）に固定`)}}}
  if(u.sp['独眼竜']){const p=u.b.p,i=u.b.i,df=Math.abs(p-i)/Math.max(p,i);if(df<=.2)u.mods.push({k:'ao',v:(u.idx===0?15:10)*(1-df/.2),u:turn})}
- if(u.sp2&&u.sp2['新生']&&(u.shn||u.ls)&&!(u.fl.xa>=turn)){const sv=CUR;CUR='新生';CURK='c';heal(u,70,u);CUR=sv}
+ if(u.sp2&&u.sp2['新生']&&(u.shn||u.ls)&&!(u.fl.xa>=turn)){const sv=CUR;CUR='新生';CURK='c';if(heal(u,70,u)>0)u.st.fire['新生']=(u.st.fire['新生']||0)+1;CUR=sv}
  if(u.ls&&u.n==='今川義元'&&turn===5&&!u._ls5){u._ls5=1;u.mods.push({k:'cr',v:12,u:99});u.hg.myosaku=(u.hg.myosaku||0)+12;if(LOG)lg(`${nm(u)} 大将技：会心・奇策12％を獲得`)}
  if(u.ls&&u.n==='佐々成政'&&u.mods.filter(m=>m.tg==='lsSassa'&&m.u>=turn).length<2){u.mods.push({k:'stp',v:8,u:turn,tg:'lsSassa'});u._ct=-1}
  if(u.sp2&&u.sp2['伊達の粋']){if(u.iki==null){u.iki=5;u.ikiB=0;u.ikiS=0;u.ikiSt=0}
@@ -483,7 +508,7 @@ function act(u){if(u.tr<=0)return;
  if(para){if(LOG)lg(`${nm(u)} 麻痺で行動不能`);keiRen();return}
  {const ow=S[u.side].find(z=>z.tr>0&&z.sp2&&z.sp2['三階菅笠']);if(ow){const best=S[u.side].filter(z=>z!==ow&&z.tr>0).sort((a,b)=>st(b,'p')-st(a,'p'))[0];
   if(u===ow||u===best){const sp=st(ow,'p')+(best?st(best,'p'):0),pp=Math.min(70,35+(sp-300)*.1);
-   if(rnd()*100<pp){const sv=CUR,sk=CURK;CUR='三階菅笠';CURK='c';if((u.dmgPrev||0)>=u.mx*.2)heal(u,146,ow);else{const d=pick('1',S[1-u.side],ow)[0];if(d)hit(ow,d,160,'b',{})}CUR=sv;CURK=sk}}}}
+   if(rnd()*100<pp){const sv=CUR,sk=CURK;CUR='三階菅笠';CURK='c';ow.st.fire['三階菅笠']=(ow.st.fire['三階菅笠']||0)+1;if((u.dmgPrev||0)>=u.mx*.2)heal(u,146,ow);else{const d=pick('1',S[1-u.side],ow)[0];if(d)hit(ow,d,160,'b',{})}CUR=sv;CURK=sk}}}}
  if(!u.yry&&turn>=3&&turn<=4&&u.tacs.some(t=>t.name==='一領具足')){u.yry=1;S[u.side].filter(z=>z.tr>0).forEach(z=>{const v=.96*(1.02*st(u,'l')+Hf(z.tr));z.tmp=(z.tmp||0)+v;z.tmpU=turn+2;if(LOG)lg(`${nm(z)} 傭兵（臨時兵力）+${Math.round(v).toLocaleString()}`)})}
  if(hg.seis&&rnd()<.4){CUR='生々流転';CURK='p';if(!heal(u,50,u)&&LOG)lg(`${nm(u)} 生々流転発動（回復できる負傷兵なし）`)}
  if(over())return;
@@ -497,7 +522,7 @@ function act(u){if(u.tr<=0)return;
    if(tg&&tg.ls&&tg.n==='徳川家康'&&rnd()<.4){const pr=S[tg.side].filter(z=>z!==tg&&z.tr>0).sort((x,y)=>st(y,'p')-st(x,'p'))[0];
     if(pr){if(LOG)lg(`${nm(pr)} 大将技（三河魂）：${nm(tg)}を援護`);tg=pr}}
    if(tg){const blocked1=kenatsuCheck(u);
-   if(!blocked1&&u.tr>0){CUR='通常攻撃';CURK='n';
+   if(!blocked1&&u.tr>0){CUR='通常攻撃';CURK='n';u.st.fire['通常攻撃']=(u.st.fire['通常攻撃']||0)+1;
     if(u.yariNA){u.yariNA=false;const v=100+(u.ls?70:50);
      S[1-u.side].filter(z=>z.tr>0).forEach(z=>{hit(u,z,v,u.nmag?'s':'b',{nm:1});applyAkazonaeOnNormalAttack(u,z)})}
     else{hit(u,tg,100,u.nmag?'s':'b',{nm:1});applyAkazonaeOnNormalAttack(u,tg)}}
@@ -512,7 +537,7 @@ function act(u){if(u.tr<=0)return;
    if(naDone)touHeal();
    const totsu=()=>{for(const t of u.tacs)if(t.k==='t'&&u.tr>0&&rnd()*100<rt(t))exec(u,t,{tgt:tg})};
    if(!blocked1)totsu();
-   if(naDone&&(u.dbl||rnd()*100<sum(u,'db'))&&tg.tr>0&&u.tr>0){if(!kenatsuCheck(u)&&u.tr>0){CUR='通常攻撃';CURK='n';hit(u,tg,100,u.nmag?'s':'b',{nm:1});applyAkazonaeOnNormalAttack(u,tg);touHeal();totsu()}}
+   if(naDone&&(u.dbl||rnd()*100<sum(u,'db'))&&tg.tr>0&&u.tr>0){if(!kenatsuCheck(u)&&u.tr>0){CUR='通常攻撃';CURK='n';u.st.fire['通常攻撃']=(u.st.fire['通常攻撃']||0)+1;hit(u,tg,100,u.nmag?'s':'b',{nm:1});applyAkazonaeOnNormalAttack(u,tg);touHeal();totsu()}}
    if(naDone&&u.tr>0&&u.sp['波風']&&tg.tr>0&&rnd()<.8&&(u.nk||0)<10){u.nk=(u.nk||0)+1;tg.mods.push({k:'sti',v:-2,u:99});u.mods.push({k:'sti',v:2,u:99})}
    }}
  if(u.drag&&u.dragD&&rnd()<DRG.r)u.bul++;
@@ -586,7 +611,7 @@ function build(team,side){const tl=teamLvInfo(team);const _mor=team.morale==null
  if(team.troopsList)us.forEach((u,i)=>{const v=team.troopsList[i];if(v!=null){u.tr=Math.max(0,Math.min(u.mx,v));u.wd=u.mx-u.tr}});
  return us}
 function battle(ta,tb,log){turn=1;LOG=log?[]:null;S=[build(ta,0),build(tb,1)];const all=S[0].concat(S[1]);
- for(const u of all)for(const t of u.tacs){if(!'cpuf'.includes(t.k))continue;const p=(t.tp==null?t.rate:t.tp)/100;CUR=t.name;CURK=t.k;if(LOG)lg(`${nm(u)}「${t.name}」（${KL[t.k]}）の効果を展開`,0);
+ for(const u of all)for(const t of u.tacs){if(!'cpuf'.includes(t.k))continue;const p=(t.tp==null?t.rate:t.tp)/100;CUR=t.name;CURK=t.k;if(t.toks.length&&t.spec!=='dg0'&&!t.toks.some(k=>DMGC.has(k.c)||PRC.has(k.c)||k.c==='cn')&&!['新生','七本槍筆頭','風流武者','三階菅笠'].includes(t.name))u.st.fire[t.name]=(u.st.fire[t.name]||0)+1;if(LOG)lg(`${nm(u)}「${t.name}」（${KL[t.k]}）の効果を展開`,0);
   for(const k of t.toks){if(DMGC.has(k.c)||PRC.has(k.c))continue;if(k.at>1)continue;if(!k.t||p>=1)run(u,k,null)}}
  for(const u of all)if(u.hg.kyuu){const tg=pick('2',S[u.side].filter(x=>x!==u),u);tg.forEach(d=>d.mods.push({k:'ao',v:4,u:99}));if(LOG)lg(`${nm(u)} 殿軍救護：${tg.map(nm).join('・')}の与ダメージ+4％／自身の被ダメージ+10％`,0)}
  for(const u of all){if(u.hg.katsuro&&LOG)lg(`${nm(u)} 活路：突撃戦法発動率+${u.hg.katsuro}％・突撃戦法ダメージ-${2*u.hg.katsuro}％`,0);if(u.hg.naijo&&LOG)lg(`${nm(u)} 内助：自身の被ダメージ+${u.hg.naijo}％／大将の被ダメージ-${u.hg.naijoL}％`,0)}
@@ -600,7 +625,7 @@ function battle(ta,tb,log){turn=1;LOG=log?[]:null;S=[build(ta,0),build(tb,1)];co
   for(const u of all){u.hn=false;u.dmgPrev=u.dmgCur||0;u.dmgCur=0;if(u.tr>0){if(u.sp['瓶割り']&&turn>=5)u.mods.push({k:'lf',v:10,u:turn});if(u.sp['材徳兼備'])pick('2',S[u.side].filter(z=>z!==u),u).forEach(z=>{if(rnd()<.4&&(z.nd||0)<2)z.nd=(z.nd||0)+1});if(u.sp['物外軒']&&turn===1)u.mods.push({k:'ru',v:4.5,u:4})}}
   for(const u of all){if(u.tr<=0)continue;if(u.hg.kyodo){const tg=pick('1',S[u.side],u)[0];if(tg){tg.mods.push({k:'ao',v:u.hg.kyodo,u:turn});if(LOG)lg(`${nm(u)} 協同：${nm(tg)}の与ダメージ+${u.hg.kyodo}％（1T）`)}}
    if(turn===5&&u.hg.kyojin&&!u.kyojinDone){u.kyojinDone=true;if(u.tr>u.mx*.5){u.hg.dAll+=u.hg.kyojin;if(LOG)lg(`${nm(u)} 強靭：兵力50％超のため以降の与ダメージ+${u.hg.kyojin}％`)}else{u.hg.tAll+=u.hg.kyojin;if(LOG)lg(`${nm(u)} 強靭：兵力50％以下のため以降の被ダメージ-${u.hg.kyojin}％`)}}}
-  for(const s of S){const mw=s.mw;if(mw&&mw.pend){mw.pend=false;mw.n++;mw.need++;mw.cnt=0;const sv=CUR;CUR='三河武士';CURK='u';if(mw.n===4)s.filter(z=>z.tr>0).forEach(z=>{const d=pick('1',S[1-z.side],z)[0];if(d)hit(z,d,82,st(z,'p')>=st(z,'i')?'b':'s',{})});else s.filter(z=>z.tr>0).forEach(z=>heal(z,60,mw.ow));CUR=sv}}
+  for(const s of S){const mw=s.mw;if(mw&&mw.pend){mw.pend=false;mw.n++;mw.need++;mw.cnt=0;mw.ow.st.fire['三河武士']=(mw.ow.st.fire['三河武士']||0)+1;const sv=CUR;CUR='三河武士';CURK='u';if(mw.n===4)s.filter(z=>z.tr>0).forEach(z=>{const d=pick('1',S[1-z.side],z)[0];if(d)hit(z,d,82,st(z,'p')>=st(z,'i')?'b':'s',{})});else s.filter(z=>z.tr>0).forEach(z=>heal(z,60,mw.ow));CUR=sv}}
   for(const u of all){if(u.tr<=0)continue;if(u.sp2['風流武者']&&turn%2===1)u.fc=0;
    if(u.sp2['同気連枝']&&rnd()<.5)pick(String(2+(rnd()<.5?1:0)),S[1-u.side],u).forEach(z=>z.mk={t:turn,o:u});
    for(const t of u.tacs){if(!'cpuf'.includes(t.k))continue;CUR=t.name;CURK=t.k;for(const k of t.toks){if(k.at>1&&k.at===turn&&!DMGC.has(k.c)&&!PRC.has(k.c)&&!k.q)run(u,k,{late:true})}}}
@@ -683,6 +708,11 @@ const selEl=(d,f)=>document.querySelector(`select[data-s="${d.s}"][data-i="${d.i
 const isQ=f=>f==='qg'||f==='q0'||f==='q1';
 document.addEventListener('input',e=>{const el=e.target,d=el&&el.dataset,f=d&&d.f;if(!f)return;
  if(f==='sgexcl'){SGC.excl=el.value;try{localStorage.setItem('shinsen-sg-excl',SGC.excl)}catch(err){}return}
+ if(f==='owng'||f==='ownt'){const isG=f==='owng';OWNED[isG?'g':'t']=extractNames(el.value,isG?R.map(g=>g.n):Object.keys(TC).filter(n=>TC[n].g!=='O'));saveOwned();
+  const cg=document.getElementById('owncntg'),ct2=document.getElementById('owncntt'),wn=document.getElementById('ownwarn');
+  if(cg)cg.textContent=OWNED.g.length;if(ct2)ct2.textContent=OWNED.t.length;
+  if(wn)wn.textContent=(el.value.trim()&&!OWNED[isG?'g':'t'].length)?'※ 名前を認識できませんでした。共有ページで名前の部分をコピーして貼ってください。':'';return}
+ if(f==='ownpaste'){setTimeout(()=>{if(el.value.trim())importOwnedText(el.value,'貼り付け',true)},0);return}
  if(!isQ(f))return;const s=teams[+d.s]&&teams[+d.s][+d.i];if(!s)return;const q=el.value;
  if(f==='qg'){s.qg=q;const sel=selEl(d,'g');if(sel)sel.innerHTML=genOpts(s.g,q)}
  else{const j=f==='q0'?0:1;s['q'+j]=q;const sel=selEl(d,'e'+j);if(sel)sel.innerHTML=exOpts(s.ex[j],q)}});
@@ -690,7 +720,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.tar
  if(f==='qg'){const i=R.findIndex(g=>okq(gtext(g),s.qg));if(i>=0){s.g=i;s.qg=''}}
  else{const j=f==='q0'?0:1,n=Object.keys(TC).find(n=>TC[n].g!=='O'&&okq(TC[n].tags,s['q'+j]));if(n){s.ex[j]=n;s['q'+j]=''}}render()});
 document.addEventListener('change',e=>{const el=e.target,d=el&&el.dataset,f=d&&d.f;if(!f||isQ(f))return;const v=el.value;
- if(f.slice(0,2)==='sg'){SGC[f.slice(2)]=el.type==='checkbox'?el.checked:v;return}
+ if(f.slice(0,2)==='sg'){SGC[f.slice(2)]=el.type==='checkbox'?el.checked:v;if(f==='sgownedOnly'){try{localStorage.setItem('shinsen-owned-only',SGC.ownedOnly?'1':'0')}catch(err){}}return}
  if(f==='tpl'){if(tplSel[+d.s]!==undefined)tplSel[+d.s]=+v;return}
  if(f==='s6tpl'){if(s6Sel[+d.s]!==undefined)s6Sel[+d.s]=+v;return}
  if(f==='mtf'||f==='mso'){if(METAR){METAR[f]=v;out.innerHTML=metaHTML()}return}
@@ -708,10 +738,16 @@ const fm=v=>Math.round(v).toLocaleString(),pct=(a,b)=>b?Math.round(a/b*100):0;
 const own=s=>[R[s.g].t,...s.ex].filter((x,i,a)=>x&&TC[x]&&a.indexOf(x)===i);
 const CLN=CL;
 function tbl(r,team,si){const off=si*3,n=r.n,tot=[0,1,2].reduce((a,i)=>a+r.ag[off+i].dealt,0)||1;
- return`<div class="sc"><table><tr><th>${si?'敵軍':'自軍'}</th><th>与ダメ</th><th>被ダメ</th><th>回復</th><th>生存</th><th>残兵</th><th>戦死</th><th>負傷</th></tr>`+team.map((s,i)=>{const a=r.ag[off+i];return`<tr><td>${i?'':'★'}${R[s.g].n}</td><td>${fm(a.dealt/n)}（${pct(a.dealt,tot)}％）</td><td>${fm(a.taken/n)}</td><td>${fm(a.heal/n)}</td><td>${pct(n-a.dead,n)}％</td><td>${fm(a.rem/n)}</td><td>${fm(a.kia/n)}</td><td>${fm(a.wnd/n)}</td></tr>`}).join('')+`</table></div>`+
- team.map((s,i)=>{const a=r.ag[off+i];const it=['通常攻撃',...own(s)].map(t=>{const f=(a.fire[t]||0)/n,d=(a.by[t]||0)/n;return f||d?`${t}${f?'×'+f.toFixed(1):''}${d?'（'+fm(d)+'）':''}`:''}).filter(Boolean);
+ const mxD=Math.max(1,...[0,1,2].map(i=>r.ag[off+i].dealt)),mxH=Math.max(1,...[0,1,2].map(i=>r.ag[off+i].heal));
+ const topI=[0,1,2].reduce((b,i)=>r.ag[off+i].dealt>r.ag[off+b].dealt?i:b,0);
+ const head=`<div class="dt${si?' enemy':''}"><h4>${si?'敵軍':'自軍'}</h4><table><colgroup><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:13%"><col style="width:10.5%"><col style="width:12%"><col style="width:10.75%"><col style="width:10.75%"></colgroup><thead><tr><th>武将</th><th>与ダメ</th><th>被ダメ</th><th>回復</th><th>生存</th><th>残兵</th><th>戦死</th><th>負傷</th></tr></thead><tbody>`;
+ const rows=team.map((s,i)=>{const a=r.ag[off+i];return`<tr><td>${i?'':'★'}${R[s.g].n}</td><td class="${i===topI?'top':''}"><b>${fm(a.dealt/n)}</b> <span class="sub">${pct(a.dealt,tot)}％</span><span class="bar2"><i style="width:${Math.round(a.dealt/mxD*100)}%"></i></span></td><td>${fm(a.taken/n)}</td><td>${a.heal?`<b>${fm(a.heal/n)}</b><span class="bar2 heal"><i style="width:${Math.round(a.heal/mxH*100)}%"></i></span>`:'—'}</td><td>${pct(n-a.dead,n)}％</td><td>${fm(a.rem/n)}</td><td>${fm(a.kia/n)}</td><td>${fm(a.wnd/n)}</td></tr>`}).join('');
+ const tac=team.map((s,i)=>{const a=r.ag[off+i];
+  const it=['通常攻撃',...own(s)].map(t=>({t,f:(a.fire[t]||0)/n,d:(a.by[t]||0)/n})).filter(x=>x.f||x.d).sort((x,y)=>y.d-x.d);
+  const mx=Math.max(1,...it.map(x=>x.d));
   const c=Object.keys(a.ctl).map(k=>`${CLN[k]}${(a.ctl[k]/n).toFixed(1)}`).join('・');
-  return`<div class="info"><b>${R[s.g].n}</b>：${it.join(' / ')||'—'}${c?'<br>受けた状態異常（1戦平均）：'+c:''}</div>`}).join('')}
+  return`<div class="tac"><b>${i?'':'★'}${R[s.g].n}</b>`+(it.length?'<div class="trow thead"><span></span><span class="n">発動</span><span class="n">撃破</span><span></span></div>'+it.map(x=>`<div class="trow"><span class="nm">${x.t}</span><span class="n f">${x.f?'×'+x.f.toFixed(1):'—'}</span><span class="n">${x.d?fm(x.d):'—'}</span><span class="bar2"><i style="width:${Math.round(x.d/mx*100)}%"></i></span></div>`).join(''):'<div class="ctl">—</div>')+(c?`<div class="ctl">受けた状態異常：${c}</div>`:'')+'</div>'}).join('');
+ return head+rows+'</tbody></table>'+tac+'</div>'}
 function evaluate(r,ta,tb){const o=[],n=r.n,me=[0,1,2].map(i=>r.ag[i]),en=[3,4,5].map(i=>r.ag[i]);
  const mt=me.reduce((a,x)=>a+x.dealt,0)/n||1,nmA=i=>R[ta[i].g].n,t=tier(r.wr);
  o.push({c:t>=7?'ok':t>=4?'warn':'bad',t:`総合評価は${t}/10（勝率${(r.w/n*100).toFixed(0)}％・引分${(r.d/n*100).toFixed(0)}％・敗北${(r.l/n*100).toFixed(0)}％）。${t>=8?'この相手には明確に優勢です。':t>=6?'やや優勢ですが、戦法の発動次第で崩れる余地があります。':t>=4?'互角圏で、細部の差で結果が変わります。':'この相手には劣勢で、編成の見直しが有効です。'}`});
@@ -755,8 +791,50 @@ function evaluate(r,ta,tb){const o=[],n=r.n,me=[0,1,2].map(i=>r.ag[i]),en=[3,4,5
 const cloneT=t=>{const c=t.map(s=>({...s,ex:s.ex.slice(),hs:s.hs.slice()}));c.ty=t.ty;c.lvb=t.lvb;c.troopsEach=t.troopsEach;c.noKamon=t.noKamon;c.morale=t.morale;if(t.troopsList)c.troopsList=t.troopsList.slice();return c};
 let SUG=[],SGRUN=0,POOL=null,SGWARN='';
 const parseExcl=s=>{let t=String(s||'');const keep=[];[...Object.keys(TC),...R.map(g=>g.n)].filter(n=>/[・／\/]/.test(n)).sort((a,b)=>b.length-a.length).forEach(n=>{if(t.includes(n)){keep.push(n);t=t.split(n).join(' ')}});return keep.concat(t.split(/[、,，・\/／;；\s]+/).filter(Boolean))};
-const SGC={tgt:'both',scope:'meta',depth:'1',ord:true,tac:true,gen:true,hs:true,ty:false,rk:false,excl:''};
-try{SGC.excl=localStorage.getItem('shinsen-sg-excl')||''}catch(e){}
+
+const OWN_DEF_G='黒田官兵衛 豊臣秀吉 柿崎景家 上杉謙信 本願寺顕如 陶晴賢 立花道雪 立花誾千代 今川義元 松永久秀 長宗我部国親 明智秀満 荒木村重 まつ 佐久間信盛 福島正則 宮部継潤 竹中半兵衛 石川数正 松平信康 榊原康政 甘利虎泰 馬場信春 板垣信方 飯富虎昌 山本勘助 甘粕景持 太田資正 北条氏康 真柄直隆 大内義隆 島津貴久 高橋紹運 寿桂尼 浅井長政 三好実休 土居清良 伊達晴宗 大祝鶴 堀直政 稲葉一鉄 森可成 蜂須賀小六 高力清長 大久保長安 原虎胤 一条信龍 岡部元信 千坂景親 小島弥太郎 仙桃院 安東愛季 南部晴政 尼子晴久 安宅冬康 十河一存 斎藤義龍 相良義陽 藤林正保 津田算長 可児才蔵 河田長親 朝倉義景 種子島時堯 里見義堯 浦上宗景 お市 加藤嘉明 吉岡妙林 池田輝政 太田牛一 斎藤利三 下方貞清 仙石権兵衛 毛利輝元 九戸政実 遠藤直経 鬼庭左月斎 福留親政 鈴木重朝 安藤守就 池田恒興 坂井政尚 佐久間盛政 氏家卜全 栗山善助 小幡景憲 鳥居元忠 結城秀康 保科正俊 小山田信茂 多田三八郎 水原親憲 新発田重家 福原貞俊 国司元相 磯野員昌 岩城親隆 池田せん 山内一豊 蜂須賀家政 横山喜内 大久保忠世 三枝昌貞 武田義信 吉川広家 脇坂安治 小山田茂誠 甘粕景継',OWN_DEF_T='気炎万丈 罵詈雑言 一領具足 戮力同心 陣形崩し 所向無敵 草木皆兵 縦横馳突 前後挟撃 一力当先 奇謀独断 金鼓連天 剛毅果断 嚢沙之計 大智不智 金城湯池 奇策縦横 電光石火 荷駄崩し 追い崩し 百術千慮 三方挟撃 虚を衝く 城盗り 離心の計 乗勝追撃 理非曲直 戦意崩壊 境目奮戦 威風凛々 乱世の華・拓 按甲休兵 一行三昧 沈魚落雁 死中求活 文武両道 以戦養戦 百戦錬磨 運勝の鼻 七十二の計 疑心暗鬼 赤備え隊 甲斐弓騎兵 鉄砲僧兵 大太刀力士隊 僧兵 伊賀忍者 越後先手組 三河武士 会盟の陣 大器の萌芽 警戒周到 参謀の助言 破天の轟 家中整序 南蛮渡来 槍弾正 攻守兼備 殿軍奮戦 鉄砲猛撃 先制先登 鬼玄蕃 忠勤励行 援護射撃 不意打ち 有備無患 生死一顧 弓調馬服 先陣の勇 矢石飛交 融通自在 秋水一色 妖怪退治 闇討ち 敵陣攪乱 驍勇善戦 一六勝負 岐阜侍従 甲州流軍学 奮戦 祓除 奪気 回山倒海 一刀両断 一触即発 槍の鈴 一念乱志 一上一下 全力戦闘 腹中鱗甲 百錬成鋼 休養';
+const normName=n=>n==='威風凜々'?'威風凛々':n;
+const parseNames=(txt,known)=>{const ks=new Set(known);let t=String(txt||'');const keep=[];
+ [...ks].filter(n=>/[・／\/]/.test(n)).sort((a,b)=>b.length-a.length).forEach(n=>{if(t.includes(n)){keep.push(n);t=t.split(n).join(' ')}});
+ const toks=t.split(/[、,，・\/／;；\s]+/).filter(Boolean).map(normName);
+ return[...new Set(keep.concat(toks))]};
+const extractNames=(txt,known)=>{let t=String(txt||'');[['凜','凛'],['龙','龍'],['岛','島'],['丰','豊'],['德','徳'],['织','織'],['长','長'],['门','門'],['马','馬'],['军','軍'],['战','戦'],['术','術'],['计','計'],['谋','謀'],['义','義'],['广','広'],['宫','宮'],['冈','岡'],['泽','沢'],['滨','浜'],['齐','斉'],['谦','謙'],['气','気'],['备','備'],['卫','衛'],['仓','倉'],['户','戸'],['叶','葉'],['桥','橋'],['斋','斎'],['远','遠'],['边','辺'],['园','園'],['圆','円'],['宽','寛'],['严','厳'],['万','万']].forEach(([a,b])=>{t=t.split(a).join(b)});const found=[];
+ [...known].sort((a,b)=>b.length-a.length).forEach(n=>{const i=t.indexOf(n);if(i>=0){found.push([i,n]);t=t.split(n).join(' '.repeat(n.length))}});
+ return found.sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
+const OWNED={g:[],t:[]};
+try{const og=localStorage.getItem('shinsen-owned-g'),ot=localStorage.getItem('shinsen-owned-t');
+ OWNED.g=parseNames(og==null?OWN_DEF_G:og,R.map(g=>g.n));
+ OWNED.t=parseNames(ot==null?OWN_DEF_T:ot,Object.keys(TC))}catch(e){OWNED.g=OWN_DEF_G.split(' ');OWNED.t=OWN_DEF_T.split(' ')}
+function saveOwned(){try{localStorage.setItem('shinsen-owned-g',OWNED.g.join(' '));localStorage.setItem('shinsen-owned-t',OWNED.t.join(' '))}catch(e){}}
+const escH=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function ownHTML(){const unkG=OWNED.g.filter(n=>!R.some(g=>g.n===n)),unkT=OWNED.t.filter(n=>!TC[n]);
+ return`<summary>手持ち武将・戦法の追加（武将${OWNED.g.length}名・戦法${OWNED.t.length}種）</summary>
+<div class="legend" style="margin:4px 0">使い方：ゲーム武将欄のリクエストURLコピーを貼り付け（共有ページで武将・戦法の名前をコピーして下の欄に貼るだけで、自動で取り込み・保存します。Lvや★などの文字が混ざっていてもOK）</div>
+<label>貼り付け欄
+<textarea data-f="ownpaste" rows="4" placeholder="ここに貼り付け（武将と戦法が混ざっていてもOK）" style="width:100%"></textarea></label>
+<div class="row" style="margin-top:4px"><button class="ghost" data-act="ownimport">取り込む</button><button class="ghost" data-act="ownclear">手持ちを消去</button><button class="ghost" data-act="ownreset">初期値に戻す</button></div>
+<div class="legend" id="ownmsg" style="margin-top:4px;font-weight:700"></div>
+<label style="margin-top:6px">共有URL（直接読めない場合があります）<input data-f="ownurl" placeholder="https://general.qookkagames.com/…#handbook?snapshot_id=…" style="width:100%"></label>
+<div class="row" style="margin-top:4px"><button class="ghost" data-act="ownfetch">URLから読み込む</button></div>
+<label style="margin-top:6px">手持ち武将（<span id="owncntg">${OWNED.g.length}</span>名・空白／改行区切り、自動保存）
+<textarea data-f="owng" rows="4" style="width:100%">${escH(OWNED.g.join(' '))}</textarea></label>
+<label style="margin-top:6px">手持ち戦法（<span id="owncntt">${OWNED.t.length}</span>種・空白／改行区切り、自動保存）
+<textarea data-f="ownt" rows="4" style="width:100%">${escH(OWNED.t.join(' '))}</textarea></label>
+<div class="legend" id="ownwarn" style="color:var(--b)">${(unkG.length||unkT.length)?'※ 認識できない名前：'+unkG.concat(unkT).join('、'):''}</div>`}
+function renderOwned(){const b=document.getElementById('ownbox');if(b){const was=b.open;b.innerHTML=ownHTML();b.open=was}}
+function ownMsg(m){const el=document.getElementById('ownmsg');if(el)el.textContent=m}
+function importOwnedText(txt,src,keepUI){const g=extractNames(txt,R.map(x=>x.n)),t=extractNames(txt,Object.keys(TC).filter(n=>TC[n].g!=='O'));
+ if(!g.length&&!t.length){ownMsg(/^\s*https?:\/\//.test(String(txt||''))?'URLそのものではなく、共有ページを開いて武将・戦法の名前をコピーして貼ってください。':src+'から武将・戦法名を認識できませんでした。共有ページで名前の部分をコピーして貼ってください。');return false}
+ if(g.length)OWNED.g=g;if(t.length)OWNED.t=t;saveOwned();
+ if(keepUI){const cg=document.getElementById('owncntg'),ct2=document.getElementById('owncntt'),tg=document.querySelector('[data-f="owng"]'),tt=document.querySelector('[data-f="ownt"]'),sm=document.querySelector('#ownbox summary');
+  if(cg)cg.textContent=OWNED.g.length;if(ct2)ct2.textContent=OWNED.t.length;
+  if(tg)tg.value=OWNED.g.join(' ');if(tt)tt.value=OWNED.t.join(' ');
+  if(sm)sm.textContent='手持ち武将・戦法の追加（武将'+OWNED.g.length+'名・戦法'+OWNED.t.length+'種）'}
+ else renderOwned();
+ ownMsg('取り込み完了：武将'+g.length+'名・戦法'+t.length+'種を保存しました。');return true}
+const SGC={tgt:'both',scope:'meta',depth:'1',ord:true,tac:true,gen:true,hs:true,ty:false,rk:false,excl:'',ownedOnly:true};
+try{SGC.excl=localStorage.getItem('shinsen-sg-excl')||'';const oo=localStorage.getItem('shinsen-owned-only');if(oo!=null)SGC.ownedOnly=oo==='1'}catch(e){}
+renderOwned();
 function metaPool(){if(POOL)return POOL;const bc={},tc={},hc={};
  TPL.concat(S6TPL).forEach(f=>f.m.forEach(x=>{const k=[x.n,x.ex.join(','),x.hk,x.hs.join(',')].join('|');bc[k]=(bc[k]||0)+1;x.ex.forEach(t=>tc[t]=(tc[t]||0)+1);const q=x.hk+'|'+x.hs.join(',');hc[q]=(hc[q]||0)+1}));
  POOL={builds:Object.keys(bc).map(k=>{const p=k.split('|');return{n:p[0],ex:p[1].split(','),hk:p[2],hs:p[3].split(','),c:bc[k]}}).sort((a,b)=>b.c-a.c).slice(0,60),
@@ -764,7 +842,9 @@ function metaPool(){if(POOL)return POOL;const bc={},tc={},hc={};
 const HPRE_ALL={攻撃型:['鬼気','剛力','突貫'],防御型:['天時','逆境','神秘'],回復型:['仁愛','恩顧','天時'],速度型:['機動','果敢','早駆']};
 function neighbors(T,cfg){const L=[],nm=i=>R[T[i].g].n,cost=T.reduce((a,s)=>a+R[s.g].c,0),P=metaPool(),all=cfg.scope==='all';
  const excl=new Set(parseExcl(cfg.excl));
- const tacs=Object.keys(TC).filter(n=>'DAE'.includes(TC[n].g)&&!excl.has(n));
+ const ownG=cfg.ownedOnly?new Set(OWNED.g):null,ownT=cfg.ownedOnly?new Set(OWNED.t):null;
+ const curEx=new Set(T.flatMap(s=>s.ex.filter(Boolean)));
+ const tacs=Object.keys(TC).filter(n=>'DAE'.includes(TC[n].g)&&!excl.has(n)&&(!ownT||ownT.has(n)||curEx.has(n)));
  if(cfg.ord)[[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(p=>{const src=p.map(i=>T[i]);src.ty=T.ty;src.lvb=T.lvb;src.noKamon=T.noKamon;src.troopsEach=T.troopsEach;src.morale=T.morale;L.push({d:`並び順の変更：大将を${nm(p[0])}に（${p.map(nm).join('→')}）`,t:cloneT(src)})});
  {const la=teamLvInfo(T);
   if(la.lv<la.cap){const t=cloneT(T);t.lvb=Math.min(10,(T.lvb==null?CFG.lvb:T.lvb)+3);const nl=teamLvInfo(t).lv;
@@ -781,7 +861,7 @@ function neighbors(T,cfg){const L=[],nm=i=>R[T[i].g].n,cost=T.reduce((a,s)=>a+R[
    [...new Set(P.hsets.map(q=>q.hk))].forEach(hk=>{if(T[i].hk===hk)return;const t=cloneT(T);t[i].hk=hk;L.push({d:`${nm(i)}の兵学・奇を「${hk}」に`,t})})}
   if(cfg.tac)for(let j=0;j<2;j++)for(const n of tacs){if(T[i].ex[j]===n||T[i].ex.includes(n)||n===R[T[i].g].t||(TU[n]&&TU[n]!==T.ty)||T.some((s,si)=>si!==i&&s.ex.includes(n))||(n==='乱世の華・拓'&&nm(i)!=='今川義元'))continue;const t=cloneT(T);t[i].ex[j]=n;L.push({d:`${nm(i)}の戦法${j+2}：「${T[i].ex[j]||'なし'}」→「${n}」`,t})}
   if(cfg.gen){const cands=all?R.map((g,gi)=>({n:g.n,ex:T[i].ex.slice(),hk:T[i].hk,hs:T[i].hs.slice()})).filter(b=>R[ix(b.n)].c>=6):P.builds;
-   cands.forEach(b=>{if(excl.has(b.n)||T.some(s=>R[s.g].n===b.n))return;const gi=ix(b.n);if(cost-R[T[i].g].c+R[gi].c>CFG.cap)return;const t=cloneT(T),ex=b.ex.map(e=>(e&&((TU[e]&&TU[e]!==T.ty)||excl.has(e)))?'':e);t[i]={...t[i],g:gi,ex,hk:b.hk,hs:b.hs.slice(),qg:'',al:''};L.push({d:`${nm(i)} → ${b.n}（COST${R[gi].c}）に入替${all?'':`（戦法：${ex.filter(Boolean).join('・')||'なし'}／兵学：${b.hk}）`}`,t})})}}
+   cands.forEach(b=>{if(excl.has(b.n)||(ownG&&!ownG.has(b.n))||T.some(s=>R[s.g].n===b.n))return;const gi=ix(b.n);if(cost-R[T[i].g].c+R[gi].c>CFG.cap)return;const t=cloneT(T),ex=b.ex.map(e=>(e&&((TU[e]&&TU[e]!==T.ty)||excl.has(e)||(ownT&&!ownT.has(e)&&!curEx.has(e))))?'':e);t[i]={...t[i],g:gi,ex,hk:b.hk,hs:b.hs.slice(),qg:'',al:''};L.push({d:`${nm(i)} → ${b.n}（COST${R[gi].c}）に入替${all?'':`（戦法：${ex.filter(Boolean).join('・')||'なし'}／兵学：${b.hk}）`}`,t})})}}
  return L}
 function buildOpps(tgt){const o=[],rk=tprk();if(tgt!=='tpl')o.push({t:cloneT(teams[1]),w:tgt==='cur'?1:.4});
  if(tgt!=='cur'){const tw={'0':2,'0.5':1.5,'1':1},tot=TPL.reduce((s,f)=>s+tw[f.t],0);TPL.forEach(f=>o.push({t:tplTeam(f,rk),w:(tgt==='both'?.6:1)*tw[f.t]/tot}))}
@@ -801,11 +881,13 @@ function* suggestGen(cfg,tok,prog){
  prog('現在の編成を評価中…');const start=yield* evalG(cur,500,opps,505);
  for(let round=1;round<=dep;round++){if(tok!==SGRUN)return null;
   const cands=neighbors(cur,cfg);if(!cands.length)break;
-  const n1=cands.length>600?6:12,keep=cands.length>600?80:60;
-  for(let i=0;i<cands.length;i++){if(tok!==SGRUN)return null;if(i%8===0)prog(`第${round}手：候補${cands.length}件を絞り込み中（1/3）${Math.round(i/cands.length*100)}％`);cands[i].s=yield* evalG(cands[i].t,n1,opps,101)}
-  cands.sort((a,b)=>b.s-a.s);let pool=cands.slice(0,Math.min(keep,cands.length));
-  for(let i=0;i<pool.length;i++){if(tok!==SGRUN)return null;if(i%6===0)prog(`第${round}手：上位${pool.length}件を再評価中（2/3）`);pool[i].s=yield* evalG(pool[i].t,60,opps,202)}
-  pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,8);
+  const big=cands.length>600;
+  for(let i=0;i<cands.length;i++){if(tok!==SGRUN)return null;if(i%8===0)prog(`第${round}手：候補${cands.length}件を絞り込み中（1/3）${Math.round(i/cands.length*100)}％`);cands[i].s=yield* evalG(cands[i].t,big?8:12,opps,101)}
+  cands.sort((a,b)=>b.s-a.s);let pool=cands.slice(0,Math.min(big?48:60,cands.length));
+  for(let i=0;i<pool.length;i++){if(tok!==SGRUN)return null;if(i%6===0)prog(`第${round}手：上位${pool.length}件を再評価中（2/3）`);pool[i].s=yield* evalG(pool[i].t,big?30:60,opps,202)}
+  pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,big?12:8);
+  if(big){for(const c of pool){if(tok!==SGRUN)return null;c.s=yield* evalG(c.t,60,opps,202)}
+   pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,8)}
   prog(`第${round}手：最終候補を精査中（3/3）`);const baseC=yield* evalG(cur,400,opps,303);
   for(const c of pool){if(tok!==SGRUN)return null;c.s=yield* evalG(c.t,400,opps,303)}
   pool.sort((a,b)=>b.s-a.s);if(!pool.length||pool[0].s-baseC<.01)break;
@@ -822,7 +904,7 @@ function sgHTML(){const c=SGC,ck=(k,l)=>`<label style="flex:0 0 auto;flex-direct
  return`<div class="row"><label>評価の対象<select data-f="sgtgt">${op([['both','現在の敵軍＋想定編成（推奨）'],['cur','現在の敵軍のみ'],['tpl','想定編成（全19編成）全体']],c.tgt)}</select></label>
 <label>候補の範囲<select data-f="sgscope">${op([['meta','想定編成で使われる武将（推奨・戦法はA以上全て）'],['all','全武将（戦法はA以上全て）']],c.scope)}</select></label>
 <label style="flex:0 0 110px">探索の深さ<select data-f="sgdepth">${op([['1','1手（速い）'],['2','2手'],['3','3手']],c.depth)}</select></label></div>
-<div class="row">${ck('ord','並び順')}${ck('tac','戦法入替')}${ck('gen','武将入替')}${ck('hs','兵学')}${ck('ty','兵種変更')}${ck('rk','ランク')}</div>
+<div class="row">${ck('ord','並び順')}${ck('tac','戦法入替')}${ck('gen','武将入替')}${ck('hs','兵学')}${ck('ty','兵種変更')}${ck('rk','ランク')}${ck('ownedOnly','手持ちのみ提案')}</div>
 <label style="margin-top:6px">所持していない武将・戦法（提案から除外。読点・中黒・空白区切りで入力、自動保存）
 <textarea data-f="sgexcl" rows="2" placeholder="例：前田慶次、身命一擲" style="width:100%">${String(c.excl||'').replace(/</g,'&lt;')}</textarea></label>
 <button class="go2" data-act="sugg" style="margin-top:6px">自軍の改善案を探す</button><div id="sug" style="margin-top:8px"></div>`}
@@ -854,7 +936,7 @@ function* prioGen(ta,tb,tok){
   if(lb.lv-la.lv>=5){const te=mk(lb.lv-la.lv),nle=teamLvInfo(te).lv;
    if(nle>nl3){const w=yield* scoreG(te,tb,300,777);
     items.push({d:`兵種レベルを敵と同等にする（部隊Lv${la.lv}→${nle}、中期的）`,w})}}}
- const cands=neighbors(ta,{ord:false,tac:true,gen:false,hs:false,ty:false,rk:false,scope:'meta',excl:SGC.excl}).filter(c=>c.d.includes('の戦法'));
+ const cands=neighbors(ta,{ord:false,tac:true,gen:false,hs:false,ty:false,rk:false,scope:'meta',excl:SGC.excl,ownedOnly:SGC.ownedOnly}).filter(c=>c.d.includes('の戦法'));
  for(let i=0;i<cands.length;i++){if(tok!==PRIOTOK)return null;cands[i].s=yield* scoreG(cands[i].t,tb,8,101)}
  cands.sort((a,b)=>b.s-a.s);let pool=cands.slice(0,48);
  for(const c of pool){if(tok!==PRIOTOK)return null;c.s=yield* scoreG(c.t,tb,30,202)}
@@ -886,6 +968,7 @@ function logHTML(rr){const lines=rr.log||[];let cur=-1,h='';
   const lowA=Math.round(RA.filter(x=>x<=rr.ra).length/nn*100),highB=Math.round(RB.filter(x=>x>=rr.rb).length/nn*100);
   dist=`<div class="legend" style="margin:4px 0">この1戦の残兵（自軍${Math.round(rr.ra*100)}％・敵軍${Math.round(rr.rb*100)}％）は、${nn}回の分布では自軍残兵が下位${lowA}％・敵軍残兵が上位${highB}％の結果です。${rr.res<0&&highB<=20?'敗北の中でも大敗寄り（下振れ）です。':rr.res<0?'敗北としては分布の範囲内です。':rr.res>0&&lowA>=80?'勝利の中でも残兵が多い上振れ寄りです。':''}</div>`}
  return`<summary>1戦の詳細ログ（${rr.res>0?'自軍勝利':rr.res<0?'自軍敗北':'引き分け'}・${rr.turns}ターン）</summary>${dist}${h}`}
+
 function show(){const{r,ta,tb}=last,n=r.n,t=tier(r.wr),mx=Math.max(1,...r.hist);
  out.innerHTML=`<div class="res">${last.title?`<div class="legend" style="margin-bottom:6px">対戦相手：${last.title}　<button class="ghost" style="width:auto;padding:3px 10px;display:inline-block" data-act="mback">一覧に戻る</button></div>`:''}<div class="tier"><b style="color:${tcol(t)}">${t}<small style="font-size:16px">/10</small></b><div><div>自軍の強度（対この敵軍）</div><div class="legend">勝率 ${(r.w/n*100).toFixed(1)}％・引分 ${(r.d/n*100).toFixed(1)}％・敗北 ${(r.l/n*100).toFixed(1)}％（${n}回）</div></div></div>
 <div class="stack"><div style="width:${r.w/n*100}%;background:var(--a)"></div><div style="width:${r.d/n*100}%;background:var(--line)"></div><div style="width:${r.l/n*100}%;background:var(--b)"></div></div>
@@ -905,6 +988,16 @@ document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.
  if(d.td!==undefined){runDetail(+d.td,d.src);return}
  if(d.act==='mback'){if(METAR)out.innerHTML=metaHTML();return}
  if(f!==undefined){const a=[];while(a.length<3){const i=Math.floor(rnd()*R.length);if(!a.includes(i))a.push(i)}teams[+f]=mkTeam(a.map(i=>R[i].n),['槍','騎馬','弓','鉄砲'][Math.floor(rnd()*4)]);render();return}
+ if(d.act==='ownimport'){const ta=document.querySelector('[data-f="ownpaste"]');importOwnedText(ta?ta.value:'','貼り付け');return}
+ if(d.act==='ownclear'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('手持ちを消去しました。');return}
+ if(d.act==='ownreset'){OWNED.g=OWN_DEF_G.split(' ');OWNED.t=OWN_DEF_T.split(' ');saveOwned();renderOwned();ownMsg('初期値に戻しました。');return}
+ if(d.act==='ownfetch'){const inp=document.querySelector('[data-f="ownurl"]'),url=inp?inp.value.trim():'';
+  if(!url){ownMsg('URLを入力してください。');return}
+  ownMsg('読み込み中…');
+  fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
+   .then(txt=>{if(!importOwnedText(txt,'URL'))ownMsg('URLは開けましたが、ページ本文に武将・戦法名が含まれていませんでした（共有ページはJavaScriptで表示する作りのため）。共有ページで名前をコピーして貼り付け欄へ貼ってください。')})
+   .catch(e=>ownMsg('URLを直接読めませんでした（ブラウザの制限・CORS等：'+e.message+'）。共有ページで名前をコピーして貼り付け欄へ貼ってください。'));
+  return}
  if(d.act==='sugg'){runSuggest();return}
  if(d.act==='log'){if(!last)return;last.log=battle(last.ta,last.tb,true);const ld=document.getElementById('logd');if(ld)ld.innerHTML=logHTML(last.log);return}
  if(d.apply!==undefined){const sg=SUG[+d.apply];if(!sg)return;teams[0]=cloneT(sg.t);if(teams[0].morale!=null){CFG.morale[0]=teams[0].morale;const mi=document.getElementById('cfgmor0');if(mi)mi.value=teams[0].morale;teams[0].morale=null}render();document.getElementById('run').click();window.scrollTo({top:0,behavior:'smooth'})}});
@@ -931,7 +1024,7 @@ renderStarterUI();
 document.getElementById('meta').onclick=()=>runMeta('tpl');
 document.getElementById('metaS6').onclick=()=>runMeta('s6');
 function rensenTrial(ta0,pool,rk,maxB){const ta=cloneT(ta0);delete ta.troopsList;
- let order=[],wins=0,battles=0,lastTr=null;const rem=[],hist=[];
+ let order=[],wins=0,battles=0,lastTr=null;const rem=[];
  while(battles<maxB){if(!order.length){order=pool.map((_,i)=>i);
    for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}
   const pi=order.pop(),f=pool[pi];
@@ -939,22 +1032,20 @@ function rensenTrial(ta0,pool,rk,maxB){const ta=cloneT(ta0);delete ta.troopsList
   const mine=r.units.slice(0,3);lastTr=mine.map(u=>u.tr);
   const remRate=mine.reduce((a,u)=>a+u.tr,0)/mine.reduce((a,u)=>a+u.mx,0);rem.push(remRate);
   if(r.res>0)wins++;
-  hist.push({label:(pi<TPL.length?'想定編成'+(pi+1):'S6編成'+(pi-TPL.length+1))+'（'+f.ty+'・'+f.m.map(x=>x.n).join('＋')+'）',
-   res:r.res,turns:r.turns,rem:remRate,per:mine.map(u=>Math.round(u.tr/u.mx*100)),dead:mine[0].tr<=0});
   if(mine[0].tr<=0||mine.every(u=>u.tr<=0))break;
   ta.troopsList=mine.map(u=>u.tr)}
- return{wins,battles,rem,hist,leaderDead:!!lastTr&&lastTr[0]<=0,full:battles>=maxB&&!!lastTr&&lastTr[0]>0}}
+ return{wins,battles,rem,leaderDead:!!lastTr&&lastTr[0]<=0,full:battles>=maxB&&!!lastTr&&lastTr[0]>0}}
 function runRensen(){const pool=TPL.concat(S6TPL),rk=tprk(),ta0=cloneT(teams[0]);
  const trials=Math.max(10,Math.min(500,+document.getElementById('n').value||200)),maxB=20;
  out.innerHTML='<div class="res" id="rprog">連戦計算中… 0/'+trials+'</div>';
- const R=[];let k=0;
- const step=()=>{try{const end=Math.min(trials,k+20);for(;k<end;k++)R.push(rensenTrial(ta0,pool,rk,maxB))}
+ const trialsRes=[];let k=0;
+ const step=()=>{try{const end=Math.min(trials,k+20);for(;k<end;k++)trialsRes.push(rensenTrial(ta0,pool,rk,maxB))}
   catch(e){out.innerHTML='<div class="res">計算中にエラーが発生しました：'+e.message+'</div>';return}
   const el=document.getElementById('rprog');if(el)el.textContent='連戦計算中… '+k+'/'+trials;
   if(k<trials){setTimeout(step,0);return}
-  const avg=f=>R.reduce((a,x)=>a+f(x),0)/R.length;
-  const dist={};R.forEach(x=>dist[x.wins]=(dist[x.wins]||0)+1);
-  const remAvg=[];for(let i=0;i<maxB;i++){const a=R.filter(x=>x.rem.length>i);if(a.length<trials*.05)break;
+  const avg=f=>trialsRes.reduce((a,x)=>a+f(x),0)/trialsRes.length;
+  const dist={};trialsRes.forEach(x=>dist[x.wins]=(dist[x.wins]||0)+1);
+  const remAvg=[];for(let i=0;i<maxB;i++){const a=trialsRes.filter(x=>x.rem.length>i);if(a.length<trials*.05)break;
    remAvg.push({i:i+1,n:a.length,v:a.reduce((s,x)=>s+x.rem[i],0)/a.length})}
   out.innerHTML='<div class="res"><h3>連戦シミュレーション（想定19＋S6 12編成をランダム順・残兵引き継ぎ・最大'+maxB+'連戦・'+trials+'回試行）</h3>'
   +'<div>平均撃破編成数 <b>'+avg(x=>x.wins).toFixed(2)+'</b>／平均連戦数 <b>'+avg(x=>x.battles).toFixed(2)+'</b>／大将撃破で終了 '
@@ -994,6 +1085,7 @@ function svHTML(si){const dt=`data-s="${si}"`;
 <label style="flex:1 1 130px">編成名（省略可）<input ${dt} data-f="svn" value="${esc(svNm[si])}" maxlength="20" placeholder="例：武田騎馬"></label></div>
 <div class="row"><button class="ghost" ${dt} data-sv="save">この枠に保存</button><button class="ghost" ${dt} data-sv="load">読み込む</button><button class="ghost" ${dt} data-sv="del">削除</button></div>
 ${svMsg[si]?`<div class="legend" style="margin-top:4px">${esc(svMsg[si])}</div>`:''}</div>`}
+
 loadSaves();
 
 render();
