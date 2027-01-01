@@ -792,7 +792,7 @@ const cloneT=t=>{const c=t.map(s=>({...s,ex:s.ex.slice(),hs:s.hs.slice()}));c.ty
 let SUG=[],SGRUN=0,POOL=null,SGWARN='';
 const parseExcl=s=>{let t=String(s||'');const keep=[];[...Object.keys(TC),...R.map(g=>g.n)].filter(n=>/[・／\/]/.test(n)).sort((a,b)=>b.length-a.length).forEach(n=>{if(t.includes(n)){keep.push(n);t=t.split(n).join(' ')}});return keep.concat(t.split(/[、,，・\/／;；\s]+/).filter(Boolean))};
 
-const OWN_DEF_G='黒田官兵衛 豊臣秀吉 柿崎景家 上杉謙信 本願寺顕如 陶晴賢 立花道雪 立花誾千代 今川義元 松永久秀 長宗我部国親 明智秀満 荒木村重 まつ 佐久間信盛 福島正則 宮部継潤 竹中半兵衛 石川数正 松平信康 榊原康政 甘利虎泰 馬場信春 板垣信方 飯富虎昌 山本勘助 甘粕景持 太田資正 北条氏康 真柄直隆 大内義隆 島津貴久 高橋紹運 寿桂尼 浅井長政 三好実休 土居清良 伊達晴宗 大祝鶴 堀直政 稲葉一鉄 森可成 蜂須賀小六 高力清長 大久保長安 原虎胤 一条信龍 岡部元信 千坂景親 小島弥太郎 仙桃院 安東愛季 南部晴政 尼子晴久 安宅冬康 十河一存 斎藤義龍 相良義陽 藤林正保 津田算長 可児才蔵 河田長親 朝倉義景 種子島時堯 里見義堯 浦上宗景 お市 加藤嘉明 吉岡妙林 池田輝政 太田牛一 斎藤利三 下方貞清 仙石権兵衛 毛利輝元 九戸政実 遠藤直経 鬼庭左月斎 福留親政 鈴木重朝 安藤守就 池田恒興 坂井政尚 佐久間盛政 氏家卜全 栗山善助 小幡景憲 鳥居元忠 結城秀康 保科正俊 小山田信茂 多田三八郎 水原親憲 新発田重家 福原貞俊 国司元相 磯野員昌 岩城親隆 池田せん 山内一豊 蜂須賀家政 横山喜内 大久保忠世 三枝昌貞 武田義信 吉川広家 脇坂安治 小山田茂誠 甘粕景継',OWN_DEF_T='気炎万丈 罵詈雑言 一領具足 戮力同心 陣形崩し 所向無敵 草木皆兵 縦横馳突 前後挟撃 一力当先 奇謀独断 金鼓連天 剛毅果断 嚢沙之計 大智不智 金城湯池 奇策縦横 電光石火 荷駄崩し 追い崩し 百術千慮 三方挟撃 虚を衝く 城盗り 離心の計 乗勝追撃 理非曲直 戦意崩壊 境目奮戦 威風凛々 乱世の華・拓 按甲休兵 一行三昧 沈魚落雁 死中求活 文武両道 以戦養戦 百戦錬磨 運勝の鼻 七十二の計 疑心暗鬼 赤備え隊 甲斐弓騎兵 鉄砲僧兵 大太刀力士隊 僧兵 伊賀忍者 越後先手組 三河武士 会盟の陣 大器の萌芽 警戒周到 参謀の助言 破天の轟 家中整序 南蛮渡来 槍弾正 攻守兼備 殿軍奮戦 鉄砲猛撃 先制先登 鬼玄蕃 忠勤励行 援護射撃 不意打ち 有備無患 生死一顧 弓調馬服 先陣の勇 矢石飛交 融通自在 秋水一色 妖怪退治 闇討ち 敵陣攪乱 驍勇善戦 一六勝負 岐阜侍従 甲州流軍学 奮戦 祓除 奪気 回山倒海 一刀両断 一触即発 槍の鈴 一念乱志 一上一下 全力戦闘 腹中鱗甲 百錬成鋼 休養';
+const OWN_DEF_G='',OWN_DEF_T='';
 const normName=n=>n==='威風凜々'?'威風凛々':n;
 const parseNames=(txt,known)=>{const ks=new Set(known);let t=String(txt||'');const keep=[];
  [...ks].filter(n=>/[・／\/]/.test(n)).sort((a,b)=>b.length-a.length).forEach(n=>{if(t.includes(n)){keep.push(n);t=t.split(n).join(' ')}});
@@ -804,7 +804,7 @@ const extractNames=(txt,known)=>{let t=String(txt||'');[['凜','凛'],['龙','�
 const OWNED={g:[],t:[]};
 try{const og=localStorage.getItem('shinsen-owned-g'),ot=localStorage.getItem('shinsen-owned-t');
  OWNED.g=parseNames(og==null?OWN_DEF_G:og,R.map(g=>g.n));
- OWNED.t=parseNames(ot==null?OWN_DEF_T:ot,Object.keys(TC))}catch(e){OWNED.g=OWN_DEF_G.split(' ');OWNED.t=OWN_DEF_T.split(' ')}
+ OWNED.t=parseNames(ot==null?OWN_DEF_T:ot,Object.keys(TC))}catch(e){OWNED.g=[];OWNED.t=[]}
 function saveOwned(){try{localStorage.setItem('shinsen-owned-g',OWNED.g.join(' '));localStorage.setItem('shinsen-owned-t',OWNED.t.join(' '))}catch(e){}}
 const escH=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function ownHTML(){const unkG=OWNED.g.filter(n=>!R.some(g=>g.n===n)),unkT=OWNED.t.filter(n=>!TC[n]);
@@ -842,7 +842,7 @@ function metaPool(){if(POOL)return POOL;const bc={},tc={},hc={};
 const HPRE_ALL={攻撃型:['鬼気','剛力','突貫'],防御型:['天時','逆境','神秘'],回復型:['仁愛','恩顧','天時'],速度型:['機動','果敢','早駆']};
 function neighbors(T,cfg){const L=[],nm=i=>R[T[i].g].n,cost=T.reduce((a,s)=>a+R[s.g].c,0),P=metaPool(),all=cfg.scope==='all';
  const excl=new Set(parseExcl(cfg.excl));
- const ownG=cfg.ownedOnly?new Set(OWNED.g):null,ownT=cfg.ownedOnly?new Set(OWNED.t):null;
+ const ownG=cfg.ownedOnly&&OWNED.g.length?new Set(OWNED.g):null,ownT=cfg.ownedOnly&&OWNED.t.length?new Set(OWNED.t):null;
  const curEx=new Set(T.flatMap(s=>s.ex.filter(Boolean)));
  const tacs=Object.keys(TC).filter(n=>'DAE'.includes(TC[n].g)&&!excl.has(n)&&(!ownT||ownT.has(n)||curEx.has(n)));
  if(cfg.ord)[[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(p=>{const src=p.map(i=>T[i]);src.ty=T.ty;src.lvb=T.lvb;src.noKamon=T.noKamon;src.troopsEach=T.troopsEach;src.morale=T.morale;L.push({d:`並び順の変更：大将を${nm(p[0])}に（${p.map(nm).join('→')}）`,t:cloneT(src)})});
@@ -990,7 +990,7 @@ document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.
  if(f!==undefined){const a=[];while(a.length<3){const i=Math.floor(rnd()*R.length);if(!a.includes(i))a.push(i)}teams[+f]=mkTeam(a.map(i=>R[i].n),['槍','騎馬','弓','鉄砲'][Math.floor(rnd()*4)]);render();return}
  if(d.act==='ownimport'){const ta=document.querySelector('[data-f="ownpaste"]');importOwnedText(ta?ta.value:'','貼り付け');return}
  if(d.act==='ownclear'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('手持ちを消去しました。');return}
- if(d.act==='ownreset'){OWNED.g=OWN_DEF_G.split(' ');OWNED.t=OWN_DEF_T.split(' ');saveOwned();renderOwned();ownMsg('初期値に戻しました。');return}
+ if(d.act==='ownreset'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('初期値（空）に戻しました。');return}
  if(d.act==='ownfetch'){const inp=document.querySelector('[data-f="ownurl"]'),url=inp?inp.value.trim():'';
   if(!url){ownMsg('URLを入力してください。');return}
   ownMsg('読み込み中…');
