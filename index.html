@@ -702,7 +702,7 @@ function s6Pick(si){const side=si?'敵軍':'自軍';return`<div class="sv"><div 
 <div class="row"><label style="flex:1 1 100%">S6想定編成<select data-s="${si}" data-f="s6tpl">${S6TPL.map((f,i)=>`<option value="${i}"${i===s6Sel[si]?' selected':''}>${f.name?f.name+'：':''}${tplNames(f)}（${f.ty}）</option>`).join('')}</select></label></div>
 <div class="row"><button class="ghost" data-s="${si}" data-s6="set">このS6想定編成を${side}にセット</button></div></div>`}
 function render(){for(let si=0;si<2;si++){const cost=teams[si].reduce((a,s)=>a+R[s.g].c,0),over=cost>CFG.cap;
- document.getElementById('p'+si).innerHTML=`<h2>${si?'敵軍':'自軍'}<span style="${over?'color:var(--b)':''}">COST ${cost}／${CFG.cap}${over?'（超過）':''}</span></h2><div class="legend" style="margin:-4px 0 4px;font-weight:700;color:${kamon(teams[si],si)?'var(--ok)':'var(--soft)'}">${kamonText(teams[si],si)}</div><div class="row" style="margin:-4px 0 6px;align-items:flex-end"><label style="flex:0 0 120px">基礎の兵種LV<input type="number" data-s="${si}" data-f="lvb" min="0" max="10" value="${teams[si].lvb==null?CFG.lvb:teams[si].lvb}"></label><div class="legend" style="flex:1 1 150px">${(()=>{const t=teamLvInfo(teams[si]);return`部隊の兵種LV ${t.lv}（基礎＋特性${t.add}／上限${t.cap}）`})()}</div></div><label style="margin-bottom:8px">部隊の兵種（1部隊につき1種類）<select data-s="${si}" data-f="ty">${['槍','騎馬','弓','鉄砲'].map(y=>`<option${y===teams[si].ty?' selected':''}>${y}</option>`).join('')}</select></label>`+tplPick(si)+s6Pick(si)+svHTML(si)+[0,1,2].map(i=>card(si,i)).join('')+`<button class="ghost" data-fill="${si}">ランダム編成</button><button class="ghost" style="margin-top:6px" data-filltpl="${si}">想定編成をランダムセット</button><button class="ghost" style="margin-top:6px" data-fills6="${si}">S6想定編成をランダムセット</button>`}}
+ document.getElementById('p'+si).innerHTML=`<h2>${si?'敵軍':'自軍'}<span style="${over?'color:var(--b)':''}">COST ${cost}／${CFG.cap}${over?'（超過）':''}</span></h2><div class="legend" style="margin:-4px 0 4px;font-weight:700;color:${kamon(teams[si],si)?'var(--ok)':'var(--soft)'}">${kamonText(teams[si],si)}</div><div class="row" style="margin:-4px 0 6px;align-items:flex-end"><label style="flex:0 0 120px">基礎の兵種LV<input type="number" data-s="${si}" data-f="lvb" min="0" max="10" value="${teams[si].lvb==null?CFG.lvb:teams[si].lvb}"></label><div class="legend" style="flex:1 1 150px">${(()=>{const t=teamLvInfo(teams[si]);return`部隊の兵種LV ${t.lv}（基礎＋特性${t.add}／上限${t.cap}）`})()}</div></div><label style="margin-bottom:8px">部隊の兵種（1部隊につき1種類）<select data-s="${si}" data-f="ty">${['槍','騎馬','弓','鉄砲'].map(y=>`<option${y===teams[si].ty?' selected':''}>${y}</option>`).join('')}</select></label>`+(si===0?recoHTML():'')+tplPick(si)+s6Pick(si)+svHTML(si)+[0,1,2].map(i=>card(si,i)).join('')}}
 document.getElementById('sub').textContent=`実装武将${R.length}名・戦法${Object.keys(TC).length}種から自軍・敵軍を自由に編成（武将は固有戦法に加えて戦法を2つ装備）`;
 const selEl=(d,f)=>document.querySelector(`select[data-s="${d.s}"][data-i="${d.i}"][data-f="${f}"]`);
 const isQ=f=>f==='qg'||f==='q0'||f==='q1';
@@ -961,6 +961,145 @@ function startPrio(ta,tb){const tok=++PRIOTOK,el=document.getElementById('prio')
   try{do{r=gen.next();if(r.done){const e2=document.getElementById('prio');if(e2&&r.value)e2.innerHTML=prioHTML(r.value);return}}while(performance.now()-t0<30)}
   catch(e){const e2=document.getElementById('prio');if(e2)e2.innerHTML='<div class="legend">改善の優先順位の計算中にエラーが発生しました：'+e.message+'</div>';return}
   setTimeout(step,0)};setTimeout(step,0)}
+/* ---------- オススメ編成（手持ちから探索） ---------- */
+let RECO=[],RECOHTML='',RECORUN=0;
+function recoHTML(){return`<div class="sv"><div class="row"><button class="ghost" data-act="reco">オススメ編成</button></div><div id="reco">${RECOHTML}</div></div>`}
+const RECO_STRONG={'百戦錬磨':60,'罵詈雑言':55,'越後先手組':55,'赤備え隊':50,'気炎万丈':50,'会盟の陣':70,'一行三昧':45,'草木皆兵':45,'百術千慮':45,'縦横馳突':45,'甲斐弓騎兵':45,'一領具足':45,'虚を衝く':40,'三方挟撃':40,'威風凛々':40,'全力戦闘':40,'所向無敵':40,'理非曲直':40,'陣形崩し':35,'戦意崩壊':35,'離心の計':35,'追い崩し':30,'祓除':30,'戮力同心':30,'七十二の計':35,'前後挟撃':35,'一力当先':35,'乗勝追撃':30,'奇謀独断':30,'金鼓連天':30,'剛毅果断':30,'大智不智':30,'金城湯池':30,'奇策縦横':30,'電光石火':30,'荷駄崩し':30,'按甲休兵':30,'沈魚落雁':30,'死中求活':30,'以戦養戦':30,'運勝の鼻':25,'疑心暗鬼':25,'三河武士':35,'伊賀忍者':30,'鉄砲僧兵':30,'大太刀力士隊':30,'僧兵':25,'乱世の華・拓':45,'文武両道':30};
+function recoBuildMap(){const m={};TPL.concat(S6TPL).forEach(f=>f.m.forEach(x=>{if(!m[x.n])m[x.n]=x}));return m}
+function recoGenScore(g,ty){return g.l*.45+Math.max(g.p,g.i)+Math.min(g.p,g.i)*.25+g.s*.35+g.c*4+(g.y===ty?35:0)}
+let RECO_TCACHE={};
+function recoTacScore(n,g,ty,names,leader,bmap){const ck=g.n+'|'+ty+'|'+n+(n==='会盟の陣'?'|'+leader+'|'+names.map(x=>R[ix(x)].f).join(','):'');
+ if(RECO_TCACHE[ck]!=null)return RECO_TCACHE[ck];
+ const v=recoTacScore0(n,g,ty,names,leader,bmap);RECO_TCACHE[ck]=v;return v}
+function recoTacScore0(n,g,ty,names,leader,bmap){const t=TC[n];if(!t)return-9999;
+ if(TU[n]&&TU[n]!==ty)return-9999;
+ if(n==='乱世の華・拓'&&g.n!=='今川義元')return-9999;
+ if(n==='会盟の陣'){const fs=names.map(x=>R[ix(x)].f),non=fs.filter(f=>f!=='群雄');
+  if(new Set(non).size!==non.length)return-9999;
+  const lk=TC[R[ix(leader)].t].k;if(lk!=='a'&&lk!=='t')return-9999}
+ let sc={D:34,E:26,A:18,B:6,O:-9999}[t.g]||0;
+ (t.toks||[]).forEach(k=>{if(k.c==='b')sc+=k.v*(g.p>=g.i?.16:.05);
+  else if(k.c==='s')sc+=k.v*(g.i>=g.p?.16:.05);
+  else if(k.c==='h'||k.c==='hp'||k.c==='hn'||k.c==='hq')sc+=k.v*.09;
+  else if(k.c==='pb'||k.c==='ps')sc+=k.v*.06;
+  else sc+=7});
+ if(t.k==='a'||t.k==='t')sc*=.45+(t.rate||0)/100;
+ if(t.k==='c')sc+=22;if(t.k==='u')sc+=18;if(t.k==='f')sc+=10;
+ if(t.prep)sc-=t.prep*7;
+ sc+=RECO_STRONG[n]||0;
+ const bm=bmap[g.n];if(bm&&bm.ex.includes(n))sc+=85;
+ const own=TC[g.t];
+ if(own&&own.k==='t'&&(n==='全力戦闘'||t.k==='t'))sc+=16;
+ if(own&&own.k==='a'&&t.k==='a')sc+=6;
+ if(g.s>=130&&t.k==='a')sc+=8;
+ return sc}
+function recoAssign(names,ty,ownT,bmap){
+ const pairs=[];
+ names.forEach((nm,i)=>{const g=R[ix(nm)];ownT.forEach(n=>{if(n===g.t)return;
+  const sc=recoTacScore(n,g,ty,names,names[0],bmap);if(sc>-9000)pairs.push({i,n,sc})})});
+ pairs.sort((a,b)=>b.sc-a.sc);
+ const ex=names.map(()=>[]),used=new Set();let total=0;
+ for(const p of pairs){if(used.has(p.n)||ex[p.i].length>=2)continue;
+  ex[p.i].push(p.n);used.add(p.n);total+=p.sc;
+  if(ex.every(e=>e.length>=2))break}
+ ex.forEach(e=>{while(e.length<2)e.push('')});
+ return{ex,total}}
+function recoTeam(names,ty,ex,bmap){
+ const t=names.map((nm,i)=>{const s=mkSlot(nm),bm=bmap[nm];
+  s.ex=ex[i].slice();
+  const cur=teams[0].find(x=>R[x.g].n===nm);s.rk=cur?cur.rk||0:0;
+  if(bm){s.hk=bm.hk||'';s.hs=(bm.hs||['','','']).slice();s.al=bm.al||''}
+  return s});
+ t.ty=ty;return t}
+function recoCandidates(){RECO_TCACHE={};
+ const ownG=[...new Set(OWNED.g.filter(n=>ix(n)>=0))];
+ const ownT=[...new Set(OWNED.t.filter(n=>TC[n]&&TC[n].g!=='O'))];
+ if(ownG.length<3||ownT.length<3)return{cands:[],ownG,ownT};
+ const bmap=recoBuildMap(),cap=CFG.cap||20,out=[],seen=new Set();
+ const add=(names,ty,force)=>{
+  if(names.length!==3||new Set(names).size!==3)return;
+  if(names.reduce((a,n)=>a+R[ix(n)].c,0)>cap)return;
+  const{ex,total}=recoAssign(names,ty,ownT,bmap);
+  const t=recoTeam(names,ty,ex,bmap);
+  const key=ty+'|'+names.join(',')+'|'+ex.flat().join(',');
+  if(seen.has(key))return;seen.add(key);
+  let h=names.reduce((a,n)=>a+recoGenScore(R[ix(n)],ty),0)+total*.35;
+  const km=kamonWithTraits(t);if(km)h+=km==='群雄'?90:130;
+  const fs=names.map(n=>R[ix(n)].f),non=fs.filter(f=>f!=='群雄');
+  if(new Set(non).size===non.length&&ownT.includes('会盟の陣'))h+=80;
+  out.push({t,names:names.slice(),ty,h,force:!!force})};
+ const bestTy=names=>['槍','騎馬','弓','鉄砲'].map(ty=>[ty,names.reduce((a,n)=>a+recoGenScore(R[ix(n)],ty),0)])
+  .sort((a,b)=>b[1]-a[1])[0][0];
+ const orderings=names=>names.map((_,i)=>[names[i],...names.filter((__,j)=>j!==i)]);
+ const addTriple=(names,force)=>{
+  const ords=orderings(names).map(ns=>[ns,ns.reduce((a,n,j)=>a+recoGenScore(R[ix(n)],bestTy(ns))+(j===0?R[ix(n)].l*.35:0),0)])
+   .sort((a,b)=>b[1]-a[1]);
+  add(ords[0][0],bestTy(ords[0][0]),force);
+  if(force)add(ords[1][0],bestTy(ords[1][0]),force)};
+ // 想定編成シード（武将が全員手持ち）
+ TPL.concat(S6TPL).forEach(f=>{const names=f.m.map(x=>x.n);
+  if(names.every(n=>ownG.includes(n)))add(names,f.ty,true)});
+ // 現在の自軍（手持ちの範囲なら）
+ {const names=teams[0].map(s=>R[s.g].n);
+  if(names.every(n=>ownG.includes(n)))add(names,teams[0].ty,true)}
+ // 同家紋
+ const byF={};ownG.forEach(n=>{const f=R[ix(n)].f;(byF[f]=byF[f]||[]).push(n)});
+ Object.values(byF).forEach(list=>{
+  const top=list.slice().sort((a,b)=>recoGenScore(R[ix(b)],R[ix(b)].y)-recoGenScore(R[ix(a)],R[ix(a)].y)).slice(0,10);
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++)for(let k=j+1;k<top.length;k++)
+   addTriple([top[i],top[j],top[k]])});
+ // 会盟（勢力混成）
+ {const top=ownG.slice().sort((a,b)=>recoGenScore(R[ix(b)],R[ix(b)].y)-recoGenScore(R[ix(a)],R[ix(a)].y)).slice(0,22);
+  for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++)for(let k=j+1;k<top.length;k++){
+   const names=[top[i],top[j],top[k]],fs=names.map(n=>R[ix(n)].f),non=fs.filter(f=>f!=='群雄');
+   if(new Set(non).size!==non.length)continue;
+   if(fs.every(f=>f===fs[0]))continue;
+   addTriple(names)}}
+ out.sort((a,b)=>(b.force-a.force)||(b.h-a.h));
+ return{cands:out.slice(0,140),ownG,ownT}}
+function* recoGen(tok,prog){
+ const{cands,ownG,ownT}=recoCandidates();
+ if(!cands.length)return{top:[],ownG,ownT,ncand:0};
+ const rk=tprk(),opps=TPL.concat(S6TPL).map(f=>({t:tplTeam(f,rk),w:1}));
+ let cw=0;opps.forEach(o=>{cw+=o.w;o.cw=cw});
+ let pool=cands;
+ const stages=[[20,40,101],[41,16,202],[93,12,303],[186,12,404]];
+ for(let si=0;si<stages.length;si++){
+  const[N,keep,seed]=stages[si];
+  for(let i=0;i<pool.length;i++){if(tok!==RECORUN)return null;
+   if(i%4===0)prog(`オススメ編成を探索中… ${si+1}/${stages.length}段階 ${i}/${pool.length}候補`);
+   pool[i].s=yield* evalG(pool[i].t,N,opps,seed)}
+  pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,Math.min(keep,pool.length))}
+ const top=[];
+ for(const c of pool){
+  if(top.some(x=>x.names.filter(n=>c.names.includes(n)).length>=2))continue;
+  top.push(c);if(top.length>=3)break}
+ if(top.length<3)for(const c of pool){if(!top.includes(c))top.push(c);if(top.length>=3)break}
+ return{top,ownG,ownT,ncand:cands.length,rk}}
+function recoResultHTML(r){
+ if(!r.top.length)return'<div class="legend" style="margin-top:6px">候補を作れませんでした。手持ち武将3名以上・手持ち戦法3種以上が必要です。</div>';
+ return'<div class="legend" style="margin-top:6px">想定19＋S6 12編成との平均勝率（引分0.5勝換算・相手ランク'+r.rk+'・候補'+r.ncand+'件から探索）</div>'+
+  r.top.map((c,i)=>`<div class="sg"><div><b>${i+1}位 ${c.ty}・${c.names.join('＋')}</b>　勝率 約${Math.round(c.s*100)}％<br><span class="legend">${c.t.map((s,j)=>R[s.g].n+'：'+s.ex.filter(Boolean).join('／')).join('<br>')}</span></div><button class="ghost" data-reco="${i}">セット</button></div>`).join('')}
+function runReco(){
+ if(OWNED.g.length<3||OWNED.t.length<3){
+  RECOHTML='<div class="legend" style="margin-top:6px">手持ちが未登録です。上の「手持ち武将・戦法の追加」から共有URLを取り込んでください。</div>';
+  const b=document.getElementById('ownbox');if(b)b.open=true;
+  const el=document.getElementById('reco');if(el)el.innerHTML=RECOHTML;return}
+ const tok=++RECORUN;
+ const prog=t=>{RECOHTML='<div class="legend" style="margin-top:6px">'+t+'</div>';
+  const el=document.getElementById('reco');if(el)el.innerHTML=RECOHTML};
+ prog('オススメ編成を探索中…');
+ const gen=recoGen(tok,prog);
+ const step=()=>{if(tok!==RECORUN)return;const t0=performance.now();let r;
+  try{do{r=gen.next();
+   if(r.done){if(r.value){RECO=r.value.top;RECOHTML=recoResultHTML(r.value);
+     const el=document.getElementById('reco');if(el)el.innerHTML=RECOHTML}return}
+  }while(performance.now()-t0<30)}
+  catch(e){RECOHTML='<div class="legend" style="margin-top:6px">オススメ編成の探索中にエラーが発生しました：'+e.message+'</div>';
+   const el=document.getElementById('reco');if(el)el.innerHTML=RECOHTML;return}
+  setTimeout(step,0)};
+ setTimeout(step,0)}
+
 let last=null;
 function logHTML(rr){const lines=rr.log||[];let cur=-1,h='';
  for(const l of lines){if(l.t!==cur){cur=l.t;h+=`<div class="th">${l.t===0?'開戦':'ターン'+l.t}</div>`}
@@ -980,16 +1119,13 @@ function show(){const{r,ta,tb}=last,n=r.n,t=tier(r.wr),mx=Math.max(1,...r.hist);
 <h3>評価</h3><ul class="ev">${evaluate(r,ta,tb).map(x=>`<li class="${x.c}">${x.t}</li>`).join('')}</ul>
 <h3>編成改善の提案</h3>${sgHTML()}
 <h3>戦闘ログ</h3><details id="logd" open>${logHTML(last.log)}</details><button class="ghost" style="margin-top:8px" data-act="log">別の1戦のログを見る</button></div>`}
-document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.target.closest('[data-sv],[data-tpl],[data-s6],[data-filltpl],[data-fills6],[data-td],[data-act],[data-fill],[data-apply]'):null;
- if(!target)return;const d=target.dataset,f=d.fill;
+document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.target.closest('[data-sv],[data-tpl],[data-s6],[data-td],[data-act],[data-apply],[data-reco]'):null;
+ if(!target)return;const d=target.dataset;
  if(d.sv){svAct(d.sv,+d.s);return}
  if(d.tpl==='set'){teams[+d.s]=tplTeam(TPL[tplSel[+d.s]],tprk());render();return}
  if(d.s6==='set'){teams[+d.s]=tplTeam(S6TPL[s6Sel[+d.s]],tprk());render();return}
- if(d.filltpl!==undefined){const si=+d.filltpl;tplSel[si]=Math.floor(rnd()*TPL.length);teams[si]=tplTeam(TPL[tplSel[si]],tprk());render();return}
- if(d.fills6!==undefined){const si=+d.fills6;s6Sel[si]=Math.floor(rnd()*S6TPL.length);teams[si]=tplTeam(S6TPL[s6Sel[si]],tprk());render();return}
  if(d.td!==undefined){runDetail(+d.td,d.src);return}
  if(d.act==='mback'){if(METAR)out.innerHTML=metaHTML();return}
- if(f!==undefined){const a=[];while(a.length<3){const i=Math.floor(rnd()*R.length);if(!a.includes(i))a.push(i)}teams[+f]=mkTeam(a.map(i=>R[i].n),['槍','騎馬','弓','鉄砲'][Math.floor(rnd()*4)]);render();return}
  if(d.act==='ownimport'){const ta=document.querySelector('[data-f="ownpaste"]');importOwnedText(ta?ta.value:'','貼り付け');return}
  if(d.act==='ownclear'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('手持ちを消去しました。');return}
  if(d.act==='ownreset'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('初期値（空）に戻しました。');return}
@@ -1002,9 +1138,12 @@ document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.
   ownMsg('読み込み中…');
   const q=encodeURIComponent(JSON.stringify({game_id:'s11',selectors:[{selector_type:'view',data_view_type:'hero'},{selector_type:'view',data_view_type:'skill'}],snapshot_id:m[1]}));
   const api='https://p11386-platform.qookkagames.com/sns/web/api/cache/get_player_share_snapshot?_json='+q;
-  const tries=['https://api.allorigins.win/raw?url='+encodeURIComponent(api),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(api),api];
+  const tries=['https://test.cors.workers.dev/?'+api,'https://api.allorigins.win/raw?url='+encodeURIComponent(api),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(api),'https://api.allorigins.win/get?url='+encodeURIComponent(api),api];
   const attempt=i=>{if(i>=tries.length){ownMsg('読み込めませんでした。少し待って再試行するか、下の貼り付け欄に名前一覧を貼ってください。');return}
-   fetch(tries[i]).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+   ownMsg('読み込み中…（'+(i+1)+'/'+tries.length+'）');
+   const ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(()=>ctl.abort(),15000):0;
+   fetch(tries[i],ctl?{signal:ctl.signal}:undefined).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error(r.status);return r.json()}).then(j0=>{
+    const j=j0&&typeof j0.contents==='string'?JSON.parse(j0.contents):j0;
     const g=[],t=[];(j.data||[]).forEach(x=>{const pd=x.player_data||{};
      (pd.heros||[]).forEach(h=>{const n=OWN_IDMAP.g[h.type];if(n&&!g.includes(n))g.push(n)});
      (pd.skills||[]).forEach(k=>{const n=OWN_IDMAP.t[k.type];if(n&&!t.includes(n))t.push(n)})});
@@ -1012,8 +1151,10 @@ document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.
     const addG=g.filter(n=>!OWNED.g.includes(n)),addT=t.filter(n=>!OWNED.t.includes(n));
     OWNED.g=OWNED.g.concat(addG);OWNED.t=OWNED.t.concat(addT);saveOwned();renderOwned();
     ownMsg('取り込み完了：武将'+g.length+'名・戦法'+t.length+'種（新規追加 武将'+addG.length+'名・戦法'+addT.length+'種／手持ち合計 武将'+OWNED.g.length+'名・戦法'+OWNED.t.length+'種）');
-   }).catch(()=>attempt(i+1))};
+   }).catch(()=>{clearTimeout(tm);attempt(i+1)})};
   attempt(0);return}
+ if(d.act==='reco'){runReco();return}
+ if(d.reco!==undefined){const rc=RECO[+d.reco];if(rc){teams[0]=cloneT(rc.t);render();window.scrollTo({top:0,behavior:'smooth'})}return}
  if(d.act==='sugg'){runSuggest();return}
  if(d.act==='log'){if(!last)return;last.log=battle(last.ta,last.tb,true);const ld=document.getElementById('logd');if(ld)ld.innerHTML=logHTML(last.log);return}
  if(d.apply!==undefined){const sg=SUG[+d.apply];if(!sg)return;teams[0]=cloneT(sg.t);if(teams[0].morale!=null){CFG.morale[0]=teams[0].morale;const mi=document.getElementById('cfgmor0');if(mi)mi.value=teams[0].morale;teams[0].morale=null}render();document.getElementById('run').click();window.scrollTo({top:0,behavior:'smooth'})}});
