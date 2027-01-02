@@ -914,8 +914,9 @@ function sgHTML(){const c=SGC,ck=(k,l)=>`<label style="flex:0 0 auto;flex-direct
 <textarea data-f="sgexcl" rows="2" placeholder="例：前田慶次、身命一擲" style="width:100%">${String(c.excl||'').replace(/</g,'&lt;')}</textarea></label>
 <button class="go2" data-act="sugg" style="margin-top:6px">自軍の改善案を探す</button><div id="sug" style="margin-top:8px"></div>`}
 function sugHTML(r){if(!r)return'';const p=x=>(x*100).toFixed(0),warn=SGWARN?`<div class="legend" style="color:var(--b);margin-bottom:4px">${SGWARN}</div>`:'';
- if(!r.steps.length)return warn+`<div class="legend">現在の勝率（引分0.5勝換算）${p(r.start)}％。この条件では、確かな改善（＋2ポイント以上）と言える変更は見つかりませんでした。${r.near?`最も有望だった候補は「${r.near.d}」で、検証では勝率 ${p(r.near.from)}％ → ${p(r.near.to)}％（誤差 ±${(1.96*r.near.se*100).toFixed(1)}ポイント）でした。誤差の範囲内なので断定はできませんが、試す価値はあります。`:'編成はすでにまとまっているか、候補の範囲・評価の対象・探索の深さを変えると見つかる場合があります。'}</div>`;
- return warn+`<div class="legend">評価の対象：${{both:'現在の敵軍＋想定編成',cur:'現在の敵軍のみ',tpl:'想定編成（全19編成）全体'}[r.cfg.tgt]}　現在の勝率 ${p(r.start)}％</div>`+r.steps.map((s,i)=>`<div class="sg"><div><b>手順${i+1}</b>　${s.d}<br><span class="legend">勝率 ${p(s.from)}％ → ${p(s.to)}％（誤差 ±${(1.96*s.se*100).toFixed(0)}ポイント）</span></div><button class="ghost" data-apply="${i}">ここまで適用</button></div>`).join('')+
+ const cond=`<div class="legend">評価の対象：${{both:'現在の敵軍＋想定編成',cur:'現在の敵軍のみ',tpl:'想定編成（全19編成）全体'}[r.cfg.tgt]}　現在の勝率 ${p(r.start)}％（引分0.5勝換算）</div>`;
+ if(!r.steps.length)return warn+cond+`<div class="legend">この条件では、確かな改善（＋2ポイント以上）と言える変更は見つかりませんでした。${r.near?`最も有望だった候補は「${r.near.d}」で、勝率 ${p(r.start)}％ → ${p(r.start+r.near.df)}％（誤差 ±${(1.96*r.near.se*100).toFixed(1)}ポイント）でした。誤差の範囲内なので断定はできませんが、試す価値はあります。`:'編成はすでにまとまっているか、候補の範囲・評価の対象・探索の深さを変えると見つかる場合があります。'}</div>`;
+ let cum=r.start;return warn+cond+r.steps.map((s,i)=>{const f=cum;cum+=s.df;return `<div class="sg"><div><b>手順${i+1}</b>　${s.d}<br><span class="legend">勝率 ${p(f)}％ → ${p(cum)}％（誤差 ±${(1.96*s.se*100).toFixed(0)}ポイント）</span></div><button class="ghost" data-apply="${i}">ここまで適用</button></div>`}).join('')+
  (r.sum?`<div class="legend" style="margin-top:6px">全手順を適用した場合：現在の敵軍に対して ${p(r.sum.cur[0])}％ → ${p(r.sum.cur[1])}％／想定編成の平均 ${p(r.sum.tpl[0])}％ → ${p(r.sum.tpl[1])}％</div>`:'')}
 function runSuggest(){const tok=++SGRUN;PRIOTOK++;const box=document.getElementById('sug'),cfg={...SGC};
  try{localStorage.setItem('shinsen-sg-excl',cfg.excl||'')}catch(e){}
@@ -923,43 +924,41 @@ function runSuggest(){const tok=++SGRUN;PRIOTOK++;const box=document.getElementB
  SGWARN=unk.length?`※ 除外欄の「${unk.join('、')}」は武将・戦法名として認識できませんでした。表記が違うと除外されません。`:'';
  box.innerHTML='<div class="legend" id="prog">準備中…</div>';
  const gen=suggestGen(cfg,tok,t=>{const el=document.getElementById('prog');if(el)el.textContent=t});
- const step=()=>{if(tok!==SGRUN)return;const t0=performance.now();let r;try{do{r=gen.next();if(r.done){SUG=(r.value&&r.value.steps)||[];box.innerHTML=sugHTML(r.value)+'<div id="prio"><div class="legend">改善の優先順位を計算中…</div></div>';startPrio(cloneT(teams[0]),cloneT(teams[1]));return}}while(performance.now()-t0<30)}catch(e){box.innerHTML='<div class="legend">改善案の探索中にエラーが発生しました：'+e.message+'</div>';return}setTimeout(step,0)};step()}
+ const step=()=>{if(tok!==SGRUN)return;const t0=performance.now();let r;try{do{r=gen.next();if(r.done){SUG=(r.value&&r.value.steps)||[];box.innerHTML=sugHTML(r.value)+'<div id="prio"><div class="legend">改善の優先順位を計算中…</div></div>';startPrio(cloneT(teams[0]),cloneT(teams[1]),cfg,r.value?r.value.start:null);return}}while(performance.now()-t0<30)}catch(e){box.innerHTML='<div class="legend">改善案の探索中にエラーが発生しました：'+e.message+'</div>';return}setTimeout(step,0)};step()}
 const effMorale=(t,si)=>t.morale==null?(CFG.morale?CFG.morale[si]:100):t.morale;
 let PRIOTOK=0;
-function* scoreG(T,tb,N,seed){let sc=0;
- try{for(let i=0;i<N;i++){rnd=seededRnd(seed+i*7919);const b=battle(T,tb);sc+=b.res>0?1:b.res===0?.5:0;
-  if(i%20===19){rnd=Math.random;yield}}}finally{rnd=Math.random}
- return sc/N*100}
-function* prioGen(ta,tb,tok){
- const base=yield* scoreG(cloneT(ta),tb,300,777),items=[],mor0=effMorale(ta,0),la=teamLvInfo(ta),lb=teamLvInfo(tb);
- if(mor0<100){const t=cloneT(ta);t.morale=100;const w=yield* scoreG(t,tb,300,777);
+function* scorePool(T,N,seed,opps){return (yield* evalG(T,N,opps,seed))*100}
+function* prioGen(ta,tb,tok,cfg,base0){
+ cfg=cfg||SGC;const opps=buildOpps(cfg.tgt);
+ const base=base0!=null?base0*100:(yield* scorePool(cloneT(ta),500,505,opps)),items=[],mor0=effMorale(ta,0),la=teamLvInfo(ta),lb=teamLvInfo(tb);
+ if(mor0<100){const t=cloneT(ta);t.morale=100;const w=yield* scorePool(t,500,505,opps);
   items.push({d:`士気を${mor0}→100にして当たる`,w})}
- if(lb.lv>la.lv&&la.lv<la.cap){const mk=up=>{const t=cloneT(ta);t.lvb=Math.min(10,(ta.lvb==null?CFG.lvb:ta.lvb)+up);return t};
+ if(cfg.tgt!=='tpl'&&lb.lv>la.lv&&la.lv<la.cap){const mk=up=>{const t=cloneT(ta);t.lvb=Math.min(10,(ta.lvb==null?CFG.lvb:ta.lvb)+up);return t};
   const t3=mk(3),nl3=teamLvInfo(t3).lv;
-  if(nl3>la.lv){const w=yield* scoreG(t3,tb,300,777);
+  if(nl3>la.lv){const w=yield* scorePool(t3,500,505,opps);
    items.push({d:`兵種レベルを+3する（部隊Lv${la.lv}→${nl3}）`,w})}
   if(lb.lv-la.lv>=5){const te=mk(lb.lv-la.lv),nle=teamLvInfo(te).lv;
-   if(nle>nl3){const w=yield* scoreG(te,tb,300,777);
+   if(nle>nl3){const w=yield* scorePool(te,500,505,opps);
     items.push({d:`兵種レベルを敵と同等にする（部隊Lv${la.lv}→${nle}、中期的）`,w})}}}
- const cands=neighbors(ta,{ord:false,tac:true,gen:false,hs:false,ty:false,rk:false,scope:'meta',excl:SGC.excl,ownedOnly:SGC.ownedOnly}).filter(c=>c.d.includes('の戦法'));
- for(let i=0;i<cands.length;i++){if(tok!==PRIOTOK)return null;cands[i].s=yield* scoreG(cands[i].t,tb,8,101)}
+ const cands=neighbors(ta,cfg).filter(c=>!c.d.includes('【条件改善】'));
+ for(let i=0;i<cands.length;i++){if(tok!==PRIOTOK)return null;cands[i].s=yield* scorePool(cands[i].t,8,101,opps)}
  cands.sort((a,b)=>b.s-a.s);let pool=cands.slice(0,48);
- for(const c of pool){if(tok!==PRIOTOK)return null;c.s=yield* scoreG(c.t,tb,30,202)}
+ for(const c of pool){if(tok!==PRIOTOK)return null;c.s=yield* scorePool(c.t,30,202,opps)}
  pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,12);
- for(const c of pool){if(tok!==PRIOTOK)return null;c.s=yield* scoreG(c.t,tb,60,303)}
- pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,3);
- for(const c of pool){if(tok!==PRIOTOK)return null;const w=yield* scoreG(c.t,tb,300,777);
-  items.push({d:c.d,w,tac:1})}
- items.forEach(x=>x.df=x.w-base);items.sort((a,b)=>b.df-a.df);let nt=0;const items2=items.filter(x=>!x.tac||++nt<=2);
- return{base,items:items2}}
+ for(const c of pool){if(tok!==PRIOTOK)return null;c.s=yield* scorePool(c.t,60,303,opps)}
+ pool.sort((a,b)=>b.s-a.s);pool=pool.slice(0,8);
+ for(const c of pool){if(tok!==PRIOTOK)return null;const w=yield* scorePool(c.t,500,505,opps);
+  items.push({d:c.d,w})}
+ items.forEach(x=>x.df=x.w-base);items.sort((a,b)=>b.df-a.df);
+ return{base,items:items.slice(0,5)}}
 function prioHTML(r){if(!r)return'';
  const good=r.items.filter(x=>x.df>2);
  if(!good.length)return`<h3>改善の優先順位</h3><div class="legend">現在の勝率は約${r.base.toFixed(0)}％。+2ポイントを超える改善は見つかりませんでした。</div>`;
  return`<h3>改善の優先順位</h3><ol style="margin:4px 0;padding-left:22px;line-height:1.8">`+
   good.map(x=>`<li><b>${x.d}</b>：勝率 約${r.base.toFixed(0)}％ → 約${x.w.toFixed(0)}％（+${x.df.toFixed(0)}ポイント）</li>`).join('')+
   `</ol>`}
-function startPrio(ta,tb){const tok=++PRIOTOK,el=document.getElementById('prio');if(!el)return;
- const gen=prioGen(ta,tb,tok);
+function startPrio(ta,tb,cfg,base0){const tok=++PRIOTOK,el=document.getElementById('prio');if(!el)return;
+ const gen=prioGen(ta,tb,tok,cfg,base0);
  const step=()=>{if(tok!==PRIOTOK)return;const t0=performance.now();let r;
   try{do{r=gen.next();if(r.done){const e2=document.getElementById('prio');if(e2&&r.value)e2.innerHTML=prioHTML(r.value);return}}while(performance.now()-t0<30)}
   catch(e){const e2=document.getElementById('prio');if(e2)e2.innerHTML='<div class="legend">改善の優先順位の計算中にエラーが発生しました：'+e.message+'</div>';return}
