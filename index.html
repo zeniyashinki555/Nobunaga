@@ -809,13 +809,13 @@ function saveOwned(){try{localStorage.setItem('shinsen-owned-g',OWNED.g.join(' '
 const escH=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function ownHTML(){const unkG=OWNED.g.filter(n=>!R.some(g=>g.n===n)),unkT=OWNED.t.filter(n=>!TC[n]);
  return`<summary>手持ち武将・戦法の追加（武将${OWNED.g.length}名・戦法${OWNED.t.length}種）</summary>
-<div class="legend" style="margin:4px 0">使い方：ゲーム武将欄のリクエストURLコピーを貼り付け（共有ページで武将・戦法の名前をコピーして下の欄に貼るだけで、自動で取り込み・保存します。Lvや★などの文字が混ざっていてもOK）</div>
+<div class="legend" style="margin:4px 0">使い方：①下の共有URL欄にURLを貼って「共有ページを開く」　②開いたページで武将タブ・戦法タブそれぞれ全選択してコピー　③下の貼り付け欄に貼る（自動で取り込み・保存。Lvや★などの文字が混ざっていてもOK）<br>※URLだけでは直接読み込めません（共有サイト側が他サイトからの読み取りを許可していないため）</div>
 <label>貼り付け欄
 <textarea data-f="ownpaste" rows="4" placeholder="ここに貼り付け（武将と戦法が混ざっていてもOK）" style="width:100%"></textarea></label>
 <div class="row" style="margin-top:4px"><button class="ghost" data-act="ownimport">取り込む</button><button class="ghost" data-act="ownclear">手持ちを消去</button><button class="ghost" data-act="ownreset">初期値に戻す</button></div>
 <div class="legend" id="ownmsg" style="margin-top:4px;font-weight:700"></div>
-<label style="margin-top:6px">共有URL（直接読めない場合があります）<input data-f="ownurl" placeholder="https://general.qookkagames.com/…#handbook?snapshot_id=…" style="width:100%"></label>
-<div class="row" style="margin-top:4px"><button class="ghost" data-act="ownfetch">URLから読み込む</button></div>
+<label style="margin-top:6px">共有URL<input data-f="ownurl" placeholder="https://general.qookkagames.com/…#handbook?snapshot_id=…" style="width:100%"></label>
+<div class="row" style="margin-top:4px"><button class="ghost" data-act="ownopen">共有ページを開く</button><button class="ghost" data-act="ownfetch">URLから読み込む</button></div>
 <label style="margin-top:6px">手持ち武将（<span id="owncntg">${OWNED.g.length}</span>名・空白／改行区切り、自動保存）
 <textarea data-f="owng" rows="4" style="width:100%">${escH(OWNED.g.join(' '))}</textarea></label>
 <label style="margin-top:6px">手持ち戦法（<span id="owncntt">${OWNED.t.length}</span>種・空白／改行区切り、自動保存）
@@ -824,14 +824,15 @@ function ownHTML(){const unkG=OWNED.g.filter(n=>!R.some(g=>g.n===n)),unkT=OWNED.
 function renderOwned(){const b=document.getElementById('ownbox');if(b){const was=b.open;b.innerHTML=ownHTML();b.open=was}}
 function ownMsg(m){const el=document.getElementById('ownmsg');if(el)el.textContent=m}
 function importOwnedText(txt,src,keepUI){const g=extractNames(txt,R.map(x=>x.n)),t=extractNames(txt,Object.keys(TC).filter(n=>TC[n].g!=='O'));
- if(!g.length&&!t.length){ownMsg(/^\s*https?:\/\//.test(String(txt||''))?'URLそのものではなく、共有ページを開いて武将・戦法の名前をコピーして貼ってください。':src+'から武将・戦法名を認識できませんでした。共有ページで名前の部分をコピーして貼ってください。');return false}
- if(g.length)OWNED.g=g;if(t.length)OWNED.t=t;saveOwned();
+ if(!g.length&&!t.length){ownMsg(/^\s*https?:\/\//.test(String(txt||''))?'URLだけでは読み込めません（共有サイト側の制限）。下の共有URL欄に貼って「共有ページを開く」→武将・戦法タブで全選択コピー→この欄に貼ってください。':src+'から武将・戦法名を認識できませんでした。共有ページで名前の部分をコピーして貼ってください。');return false}
+ const addG=g.filter(n=>!OWNED.g.includes(n)),addT=t.filter(n=>!OWNED.t.includes(n));
+ OWNED.g=OWNED.g.concat(addG);OWNED.t=OWNED.t.concat(addT);saveOwned();
  if(keepUI){const cg=document.getElementById('owncntg'),ct2=document.getElementById('owncntt'),tg=document.querySelector('[data-f="owng"]'),tt=document.querySelector('[data-f="ownt"]'),sm=document.querySelector('#ownbox summary');
   if(cg)cg.textContent=OWNED.g.length;if(ct2)ct2.textContent=OWNED.t.length;
   if(tg)tg.value=OWNED.g.join(' ');if(tt)tt.value=OWNED.t.join(' ');
   if(sm)sm.textContent='手持ち武将・戦法の追加（武将'+OWNED.g.length+'名・戦法'+OWNED.t.length+'種）'}
  else renderOwned();
- ownMsg('取り込み完了：武将'+g.length+'名・戦法'+t.length+'種を保存しました。');return true}
+ ownMsg('取り込み完了：武将'+addG.length+'名・戦法'+addT.length+'種を追加しました（手持ち合計 武将'+OWNED.g.length+'名・戦法'+OWNED.t.length+'種）。');return true}
 const SGC={tgt:'both',scope:'meta',depth:'1',ord:true,tac:true,gen:true,hs:true,ty:false,rk:false,excl:'',ownedOnly:true};
 try{SGC.excl=localStorage.getItem('shinsen-sg-excl')||'';const oo=localStorage.getItem('shinsen-owned-only');if(oo!=null)SGC.ownedOnly=oo==='1'}catch(e){}
 renderOwned();
@@ -991,12 +992,18 @@ document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.
  if(d.act==='ownimport'){const ta=document.querySelector('[data-f="ownpaste"]');importOwnedText(ta?ta.value:'','貼り付け');return}
  if(d.act==='ownclear'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('手持ちを消去しました。');return}
  if(d.act==='ownreset'){OWNED.g=[];OWNED.t=[];saveOwned();renderOwned();ownMsg('初期値（空）に戻しました。');return}
+ if(d.act==='ownopen'){const inp=document.querySelector('[data-f="ownurl"]'),url=inp?inp.value.trim():'';
+  if(!/^https:\/\//.test(url)){ownMsg('共有URLを入力してください。');return}
+  window.open(url,'_blank');ownMsg('共有ページを開きました。武将タブ・戦法タブそれぞれ全選択してコピーし、貼り付け欄に貼ってください。');return}
  if(d.act==='ownfetch'){const inp=document.querySelector('[data-f="ownurl"]'),url=inp?inp.value.trim():'';
-  if(!url){ownMsg('URLを入力してください。');return}
+  const m=url.match(/snapshot_id=([0-9a-f]+)/i);
+  if(!m){ownMsg('snapshot_id入りの共有URLを入力してください。');return}
   ownMsg('読み込み中…');
-  fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
-   .then(txt=>{if(!importOwnedText(txt,'URL'))ownMsg('URLは開けましたが、ページ本文に武将・戦法名が含まれていませんでした（共有ページはJavaScriptで表示する作りのため）。共有ページで名前をコピーして貼り付け欄へ貼ってください。')})
-   .catch(e=>ownMsg('URLを直接読めませんでした（ブラウザの制限・CORS等：'+e.message+'）。共有ページで名前をコピーして貼り付け欄へ貼ってください。'));
+  const q=encodeURIComponent(JSON.stringify({game_id:'s11',selectors:[{selector_type:'view',data_view_type:'hero'},{selector_type:'view',data_view_type:'skill'}],snapshot_id:m[1]}));
+  fetch('https://p11386-platform.qookkagames.com/sns/web/api/cache/get_player_share_snapshot?_json='+q)
+   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+   .then(j=>{ownMsg('データは取得できましたが名前への変換に失敗しました。共有ページで名前をコピーして貼り付け欄へ貼ってください。')})
+   .catch(e=>ownMsg('URLだけでは読み込めませんでした（共有サイト側が他サイトからの読み取りを許可していません）。「共有ページを開く」→武将・戦法タブで全選択コピー→貼り付け欄に貼ってください。'));
   return}
  if(d.act==='sugg'){runSuggest();return}
  if(d.act==='log'){if(!last)return;last.log=battle(last.ta,last.tb,true);const ld=document.getElementById('logd');if(ld)ld.innerHTML=logHTML(last.log);return}
