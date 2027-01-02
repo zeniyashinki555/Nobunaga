@@ -476,7 +476,6 @@ function act(u){if(u.tr<=0)return;
  if(u.sanpo===turn){u.sanpo=0;const sv=CUR,sk=CURK;CUR='三方挟撃';CURK='a';
   pick('2',S[u.side].filter(z=>z.tr>0),u).forEach(z=>{const d=pick('1',S[1-u.side],z)[0];
    if(d)hit(z,d,174,st(z,'p')>=st(z,'i')?'b':'s',{attr:u})});CUR=sv;CURK=sk;if(over())return}
- if(u.drag){CUR='竜騎兵';CURK='u';if(u.bul<=0){u.bul=rnd()<.25?2:1}else if(rnd()<DRG.s){u.bul--;const d=pick('1',S[1-u.side],u)[0];if(d){u.st.fire['竜騎兵']=(u.st.fire['竜騎兵']||0)+1;hit(u,d,104,st(u,'p')>=st(u,'i')?'b':'s',{})}}}
  if(over())return;
  if(u.ls&&u.sp2&&u.sp2['軍神']&&(u.tame||0)<12){u.tame=(u.tame||0)+1;if(LOG)lg(`${nm(u)} 大将技（軍神）：「溜め」+1（${u.tame}/12）`)}
  if(u.sp2&&u.sp2['七本槍筆頭']){u.lockTgt=null;const p=21.7+9.4*(u.lockSt||0);
@@ -540,7 +539,7 @@ function act(u){if(u.tr<=0)return;
    if(naDone&&(u.dbl||rnd()*100<sum(u,'db'))&&tg.tr>0&&u.tr>0){if(!kenatsuCheck(u)&&u.tr>0){CUR='通常攻撃';CURK='n';u.st.fire['通常攻撃']=(u.st.fire['通常攻撃']||0)+1;hit(u,tg,100,u.nmag?'s':'b',{nm:1});applyAkazonaeOnNormalAttack(u,tg);touHeal();totsu()}}
    if(naDone&&u.tr>0&&u.sp['波風']&&tg.tr>0&&rnd()<.8&&(u.nk||0)<10){u.nk=(u.nk||0)+1;tg.mods.push({k:'sti',v:-2,u:99});u.mods.push({k:'sti',v:2,u:99})}
    }}
- if(u.drag&&u.dragD&&rnd()<DRG.r)u.bul++;
+ if(u.drag&&u.dragD&&u.tr>0&&rnd()<Math.min(.65,DRG.r*(.6+.4*((st(u,'p')+st(u,'i'))/2)/100)))u.bul++;
  if(u.tr>0&&u.sp['越後の龍']&&!u.dmgT)u.mods.push({k:'ar',v:22,u:turn});
  if(u.tr>0&&u.sp['魔王'])S[1-u.side].forEach(z=>{if(z.tr>0&&!z.maou&&z.tr<=z.mx*.5){z.maou=1;const l=Math.round(rnd()*.05*z.mx);z.tr=Math.max(0,z.tr-l);z.wd+=l*.896;z.st.kia+=l*.104;z.st.taken+=l;u.st.dealt+=l}});
  keiRen();
@@ -605,7 +604,7 @@ function build(team,side){const tl=teamLvInfo(team);const _mor=team.morale==null
  const ut=[];us.forEach(u=>u.tacs.forEach(t=>{if(t.k==='u'&&!ut.includes(t))ut.push(t)}));
  us.forEach(u=>{u.pt=u.tacs.concat(ut.filter(t=>!u.tacs.includes(t)))});
  us.forEach(u=>{if(u.tacs.some(t=>t.name==='御旗楯無'))u.mihata=true;if(u.tacs.some(t=>t.name==='槍の又左'))u.yari=true});
- const ow=us.find(u=>u.tacs.some(t=>t.name==='竜騎兵'));if(ow)us.forEach(u=>{u.drag=true;u.dragD=ow.n==='伊達政宗';u.bul=1});
+ const ow=us.find(u=>u.tacs.some(t=>t.name==='竜騎兵'));if(ow)us.forEach(u=>{u.drag=true;u.dragD=ow.n==='伊達政宗';u.bul=0;u.dragOw=ow});
  applyStarterBuildAdjustments(us,team,side);
  us.forEach(u=>u.morale=_mor);
  if(team.troopsList)us.forEach((u,i)=>{const v=team.troopsList[i];if(v!=null){u.tr=Math.max(0,Math.min(u.mx,v));u.wd=u.mx-u.tr}});
@@ -636,6 +635,10 @@ function battle(ta,tb,log){turn=1;LOG=log?[]:null;S=[build(ta,0),build(tb,1)];co
    for(const m of u.mods.slice()){if(m.u<turn)continue;if(m.k==='dt'||m.k==='dp'||m.k==='rg'){CUR=(m.nm||'')+'（継続）';CURK='d'}if(m.k==='dt')hit(m.src,u,m.v,'s',{dot:1});else if(m.k==='dp')hit(m.src,u,m.v,'b',{dot:1});else if(m.k==='rg')heal(u,m.v,m.src)}}
   res=over();if(res)break;
   for(const s of S){const ow=s.find(z=>z.kai);if(ow){s.slice(1).filter(z=>z.tr>0).sort((a,b)=>b.tr-a.tr).forEach((z,i)=>{z.mods.push({k:'ao',v:i?10:18,u:turn});z.mods.push({k:'ar',v:i?18:10,u:turn})})}}
+  for(const s of S){const ow=s.find(z=>z.dragOw);if(ow&&!(ow.fl.xa>=turn))for(const u of s){if(u.tr<=0||over())continue;CUR='竜騎兵';CURK='u';
+   if(u.bul<=0){u.bul=rnd()<Math.min(.5,.25*(.6+.4*((st(u,'p')+st(u,'s'))/2)/100))?2:1;if(LOG)lg(`${nm(u)} 竜騎兵：弾丸を${u.bul}発装填`)}
+   else if(rnd()<Math.min(.92,DRG.s*(.6+.4*st(u,'s')/100))){u.bul--;const d=pick('1',S[1-u.side],u)[0];if(d){ow.st.fire['竜騎兵']=(ow.st.fire['竜騎兵']||0)+1;hit(u,d,104,st(u,'p')>=st(u,'i')?'b':'s',{attr:ow})}}}}
+  res=over();if(res)break;
   const order=all.filter(u=>u.tr>0).map(u=>[(u.senkou>=turn?10000:0)+st(u,'s')+rnd()*.5,u]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
   for(const u of order){act(u);res=over();if(res)break}
   for(const u of all)if(u.tr>0&&u.sp2['新生']&&!u.shn){const E=S[1-u.side];if(E.reduce((a,z)=>a+z.tr,0)<.7*E.reduce((a,z)=>a+z.mx,0))u.shn=true}
